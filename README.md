@@ -3,6 +3,9 @@
 Particle life as a grid of concentrations, running on the GPU in a browser:
 [www.izhv.eu/field-life](https://www.izhv.eu/field-life)
 
+**Talk:** the slides of the talk at *Life As It Could Be* (KU Leuven, 7 December 2026) are at
+[www.izhv.eu/field-life/leuven.html](https://www.izhv.eu/field-life/leuven.html).
+
 Particle life is a swarm of coloured dots that attract and repel each other by
 colour. Field Life keeps the interaction matrix and throws away the dots. Each
 colour becomes a scalar field over a grid — one number per cell, saying how much
