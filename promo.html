@@ -1,0 +1,521 @@
+<meta charset="utf-8">
+<title>Field Life Video</title>
+<script>window.MathJax = { svg: { fontCache: "global" }, startup: { typeset: true } };</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* A video, as a page: one 1080 x 1350 frame (4:5) that plays by itself on its own clock, so it can be watched,
+   paused and scrubbed here, and recorded frame by frame later. One look, dark, whatever the viewer's theme. */
+:root{
+  --bg:#04080B; --fg:#EEF3F5; --mut:#7d8a91;
+  --display:"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --sans:"IBM Plex Sans", system-ui, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme:dark;
+}
+html, body{height:100%}
+body{margin:0; background:#000; color:var(--fg); overflow:hidden; font-family:var(--sans)}
+#stage{position:fixed; left:50%; top:50%; width:1080px; height:1350px; transform-origin:center; background:var(--bg); overflow:hidden}
+#cv{position:absolute; left:0; top:0; width:1080px; height:1350px}
+#eng{position:absolute; left:0; top:0; width:1080px; height:1350px; border:0; opacity:0; pointer-events:none; background:#000}
+#cap{position:absolute; left:50px; right:50px; top:30px; height:130px; display:grid; place-items:center; text-align:center;
+  font:500 42px/1.22 var(--sans); letter-spacing:-.005em; color:#fff; opacity:0}
+#form{position:absolute; left:0; right:0; top:1010px; height:100px}
+#form > div{position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-size:31px; opacity:0}
+#mat{position:absolute; left:50%; top:1120px; transform:translateX(-50%); display:grid; grid-template-columns:repeat(4, 50px); grid-auto-rows:50px; gap:3px; opacity:0}
+#mat > div{display:grid; place-items:center; font:500 17px/1 var(--mono); color:#fff; border-radius:2px}
+#mat .dot{width:20px; height:20px; border-radius:50%}
+#mat .row{outline:2px solid rgba(255,255,255,.6); outline-offset:-2px}
+#hud{position:absolute; right:26px; top:26px; width:170px; height:170px; opacity:0; border-radius:4px}
+#gridv, #gridph{position:absolute; inset:0; width:1080px; height:1350px; opacity:0}
+#gridv{object-fit:cover; background:#000}
+#gridph{display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(4, 1fr); background:var(--bg)}
+#gridph > div{margin:5px; border:2px dashed rgba(255,255,255,.28); border-radius:6px; display:grid; place-items:center; font:400 18px/1 var(--mono); color:var(--mut)}
+#end{position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:26px; text-align:center; background:rgba(0,0,0,.62); opacity:0}
+#end h1{margin:0; font-family:var(--display); font-weight:600; font-size:150px; line-height:.95; letter-spacing:-.025em; color:#fff}
+#end p{margin:0; font:500 44px/1 var(--mono); color:#fff}
+#wm{position:absolute; right:28px; bottom:24px; font:500 25px/1 var(--mono); color:rgba(255,255,255,.85); text-shadow:0 1px 8px #000, 0 0 2px #000; opacity:0}
+#msg{position:absolute; left:0; right:0; top:560px; text-align:center; font:400 22px/1.5 var(--mono); color:var(--mut); display:none}
+/* the player: outside the frame, never part of the video */
+#bar{position:fixed; left:0; right:0; bottom:0; display:flex; gap:12px; align-items:center;
+  padding:10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  background:linear-gradient(transparent, rgba(0,0,0,.85)); font:500 13px/1 var(--mono); color:var(--fg); z-index:5}
+#bar button{font:inherit; color:var(--fg); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:3px; padding:7px 12px; cursor:pointer; min-width:64px}
+#bar input{flex:1; min-width:0; accent-color:#fff}
+#bar span{min-width:9.5em; text-align:right; font-variant-numeric:tabular-nums}
+#bar #wname{min-width:0; color:#9fe0ff}
+body.rec #bar{display:none}
+</style>
+
+<div id="stage">
+  <canvas id="cv"></canvas>
+  <iframe id="eng" title="Field Life engine" tabindex="-1"></iframe>
+  <video id="gridv" muted playsinline loop preload="auto" hidden></video>
+  <div id="gridph"></div>
+  <canvas id="hud" width="340" height="340"></canvas>
+  <div id="cap"></div>
+  <div id="form">
+    <div data-at="6">\( \displaystyle K(r) = \sum_i a_i\, e^{-\left(\frac{r/R}{\sigma_i}\right)^{2}} \)</div>
+    <div data-at="8">\( \displaystyle U_d \;=\; K_d \ast \rho_d \)</div>
+    <div data-at="9">\( \displaystyle M_{\text{red},d}\; U_d \)</div>
+    <div data-at="10">\( \displaystyle A_c \;=\; \sum_d M_{cd}\,\bigl(K_d \ast \rho_d\bigr) \)</div>
+    <div data-at="11">\( \displaystyle A_c \;=\; F \sum_d M_{cd}\, U_d \;-\; \text{repel} \sum_d G \ast \rho_d \)</div>
+    <div data-at="12">\( \displaystyle \text{share}_{\,j} \;=\; \frac{e^{\beta A_{c,j}}}{\sum_{k \,\in\, 3\times3} e^{\beta A_{c,k}}} \)</div>
+  </div>
+  <div id="mat"></div>
+  <div id="end"><h1>Field Life</h1><p>izhv.eu/field-life</p></div>
+  <div id="wm">izhv.eu/field-life</div>
+  <div id="msg" style="display:block">loading the simulation…</div>
+</div>
+<div id="bar"><button id="play">pause</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="wname"></span><span id="time"></span></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search), REC = Q.has("rec");
+if(REC) document.body.classList.add("rec");
+
+/* ------------------------------------------------------------ the script of the video: change it here
+   BUILD: the picture being built, one line per scene: which picture (the numbers of the first talk's build),
+   how many seconds it stays, and the line of text over it. RUN: the lengths, in seconds, of what follows. */
+const INTRO = { run: 3.5, zoom: 1.3 };                  // the opening: a full, fast world, then the view dives into its grid
+const INTRO_WORLD = "small furious scattered", WARM = 240;   // which world, and how many steps it has already run when the video starts
+const BUILD = [
+  [1,  1.2, "Start with a grid"],
+  [2,  1.6, "one layer for each colour"],
+  [3,  2.2, "every cell holds some amount of each colour"],
+  [5,  1.4, "seen from above, the layers blend"],
+  [6,  2.4, "each colour has a kernel:<br>it measures what is nearby"],
+  [7,  1.6, "and a matrix says who attracts whom"],
+  [10, 2.4, "together they say<br>where red wants to go"],
+  [12, 2.2, "mass moves to the neighbours<br>that want it most"],
+];
+const RUN = { coarse: 3, fine: 3.5, open: 1.5, first: 2.5, world: 2.8, glide: 1.2, grid: 3.5, end: 2.5 };
+const CAP_COARSE = "run it", CAP_FINE = "the same rule on a finer grid";
+const WORLD = "fine brisk filling";                      // the world the picture turns into
+const SWEEP = ["fine furious filling", "small furious spread", "fine furious filling 2", "small brisk spread", "medium furious spread"];
+const MASS = 1.5, PATCHES = 8;                           // the full world's mass against the preset's own; patches of each colour
+const RES = +(Q.get("res") || 512);                      // the engine's cells along the short side, once it runs fine
+const GRID_VIDEO = "";                                   // a rendered grid of worlds, once there is one
+
+/* ------------------------------------------------------------ the clock: every scene's start, in ms */
+const T0 = (INTRO.run + INTRO.zoom)*1000, T_DIVE = INTRO.run*1000;   // the build starts at T0
+const SC = []; let T_ = T0;
+for(const [k, s, cap] of BUILD){ SC.push({ k, t0: T_, t1: T_ + s*1000, cap }); T_ += s*1000; }
+const T_RUN = T_, T_FINE = T_RUN + RUN.coarse*1000, T_OPEN = T_FINE + RUN.fine*1000, T_SWEEP = T_OPEN + (RUN.open + RUN.first)*1000;
+const T_GRID = T_SWEEP + SWEEP.length*RUN.world*1000, T_END = T_GRID + RUN.grid*1000, TOTAL = T_END + RUN.end*1000;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = t => { t = clamp(t); return t*t*(3 - 2*t); };
+const ease = t => t < 0.5 ? 2*t*t : 1 - 2*(1 - t)*(1 - t);
+function mulberry32(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
+
+/* ------------------------------------------------------------ the picture: Field Life, built up
+   The drawing of the first talk's Field Life slide, on a square grid and on this page's clock: a grid, a layer per
+   colour, three circles of mass, the kernel, what the kernel counts, the matrix's row, the sum, and the move. */
+const W = 1080, H = 1350, d = REC ? 1 : Math.min(2, devicePixelRatio || 1);
+const cv = $("cv"); cv.width = W*d; cv.height = H*d; const g = cv.getContext("2d");
+const WX = 32, WY = 32, NN = WX*WY, C = 3, CH = [0, 2, 4];   // the window, in cells; the three colours used
+const UP = 4, KR = 7, EXPO = 2.2, CS = 26;                  // the engine's cells are UP x finer, so its kernel reaches UP*KR
+const BX = (W - WX*CS)/2, BY = 170, BW = WX*CS, BH = WY*CS, BYC = BY + BH/2;   // where the picture sits in the frame
+const POS = [90, 150, 255], NEG = [255, 90, 90];
+let PAL = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+let M = [[-0.35, -0.57, -0.69], [0.66, 0.51, 0.93], [0.21, 0.23, -0.1]];
+let FORCE = 90, REPEL = 6;
+const target = [0, 1, 2].map(() => new Float32Array(NN)), rho = [0, 1, 2].map(() => new Float32Array(NN));
+const U = [0, 1, 2].map(() => new Float32Array(NN)), A0 = new Float32Array(NN), AF = new Float32Array(NN), NB = new Float32Array(NN);
+// three solid circles with a soft rim: a Venn diagram, one circle per colour
+const R0 = 5.6, OFF = R0*0.6, AMP = 0.4;
+for(let c = 0; c < C; c++){ const a = -Math.PI/2 + c*2*Math.PI/3, ox = WX/2 + OFF*Math.cos(a), oy = WY/2 + OFF*Math.sin(a);
+  for(let y = 0; y < WY; y++) for(let x = 0; x < WX; x++){
+    const q = Math.hypot(x + .5 - ox, y + .5 - oy); target[c][y*WX + x] = AMP*Math.max(0, Math.min(1, (R0 - q)/1.5)); } }
+const css = (c, m = 1) => `rgb(${c.map(v => Math.round(v*255*m)).join(",")})`;
+// The engine's radial kernel on our coarse grid: a sum of bells in r/R, each cell averaged over a 3x3 sub-grid,
+// faded to zero at the rim, shifted to sum to zero and scaled to unit L1.
+function bakeExact(k, R){
+  const n = 2*R + 1, out = new Float32Array(n*n), tap = new Float32Array(n*n); let sG = 0, sW = 0;
+  for(let y = -R; y <= R; y++) for(let x = -R; x <= R; x++){
+    let acc = 0;
+    for(let sy = -1; sy <= 1; sy++) for(let sx = -1; sx <= 1; sx++){
+      const rr = Math.hypot(x + sx/3, y + sy/3)/R; if(rr > 1) continue;
+      for(const t of k.terms) acc += t.a*Math.exp(-(((rr - t.r)/t.w)**2)); }
+    const i = (y + R)*n + x + R, rr = Math.hypot(x, y)/R;
+    if(rr > 1) continue;
+    const f = Math.max(0, Math.min(1, (1 - rr)/Math.max(1e-3, k.feather))), w = f*f*(3 - 2*f);
+    out[i] = acc/9*w; tap[i] = w; sG += out[i]; sW += w; }
+  const c = sW > 1e-9 ? sG/sW : 0; let l1 = 0;
+  for(let i = 0; i < n*n; i++){ out[i] -= c*tap[i]; l1 += Math.abs(out[i]); }
+  for(let i = 0; i < n*n; i++) out[i] /= l1;
+  out.l1 = l1; return out;
+}
+const KDEF = { feather: 0.1, terms: [{ a: 1, r: 0, w: 0.354 }, { a: -6.25, r: 0, w: 0.141 }] };
+let kern = null, prof = null, bells = [];
+{ const KH = 40; kern = CH.map(() => bakeExact(KDEF, KR)); const hi = bakeExact(KDEF, KH); prof = Array.from(hi.subarray(KH*(2*KH + 1), (KH + 1)*(2*KH + 1)));
+  bells = KDEF.terms.map(t => prof.map((_, i) => t.a*Math.exp(-(((Math.abs(i - KH)/KH - t.r)/t.w)**2))/hi.l1)); }
+
+const mat = $("mat");
+function buildMat(){
+  mat.innerHTML = ""; mat.appendChild(document.createElement("div"));
+  for(let c = 0; c < C; c++){ const h = document.createElement("div"); h.innerHTML = `<span class="dot" style="background:${css(PAL[c])}"></span>`; mat.appendChild(h); }
+  for(let r = 0; r < C; r++){
+    const h = document.createElement("div"); h.innerHTML = `<span class="dot" style="background:${css(PAL[r])}"></span>`; mat.appendChild(h);
+    for(let c = 0; c < C; c++){ const e = document.createElement("div"), v = M[r][c], a = Math.min(1, Math.abs(v))*0.85;
+      e.dataset.r = r; e.style.background = v >= 0 ? `rgba(70,130,255,${a})` : `rgba(255,70,70,${a})`;
+      e.textContent = (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1); mat.appendChild(e); }
+  }
+}
+// U_d = K_d * rho_d on the window, the sum for the first colour, the crowding, and the affinity
+let sU = 1, sA = 1, sAF = 1;
+function convolve(){
+  const n = 2*KR + 1;
+  for(let c = 0; c < C; c++){ const K = kern[c], r = target[c], u = U[c];
+    for(let y = 0; y < WY; y++) for(let x = 0; x < WX; x++){ let v = 0;
+      for(let j = -KR; j <= KR; j++){ const yy = y + j; if(yy < 0 || yy >= WY) continue;
+        for(let i = -KR; i <= KR; i++){ const xx = x + i; if(xx < 0 || xx >= WX) continue; v += K[(j + KR)*n + i + KR]*r[yy*WX + xx]; } }
+      u[y*WX + x] = v; } }
+  let mu = 0, ma = 0;
+  for(let i = 0; i < NN; i++){ let a = 0; for(let dd = 0; dd < C; dd++){ a += M[0][dd]*U[dd][i]; mu = Math.max(mu, Math.abs(U[dd][i])); } A0[i] = a; ma = Math.max(ma, Math.abs(a)); }
+  sU = 0.9/Math.max(mu, 1e-9); sA = 0.9/Math.max(ma, 1e-9);
+  const sg = 0.22*KR, G = []; let gt = 0; for(let i = -4; i <= 4; i++){ G.push(Math.exp(-0.5*i*i/(sg*sg))); gt += G[G.length - 1]; }
+  for(let y = 0; y < WY; y++) for(let x = 0; x < WX; x++){ let v = 0;
+    for(let j = -4; j <= 4; j++) for(let i = -4; i <= 4; i++){ const xx = x + i, yy = y + j; if(xx < 0 || yy < 0 || xx >= WX || yy >= WY) continue;
+      let m = 0; for(let c = 0; c < C; c++) m += target[c][yy*WX + xx]; v += G[i + 4]*G[j + 4]*m; }
+    NB[y*WX + x] = v/(gt*gt); }
+  let mf = 0; for(let i = 0; i < NN; i++){ AF[i] = FORCE*A0[i] - REPEL*NB[i]; mf = Math.max(mf, Math.abs(AF[i])); }
+  sAF = 0.9/Math.max(mf, 1e-9);
+}
+buildMat(); convolve();
+
+// what each layer shows, as rgb 0..1 per cell; on top of each other the three are added
+const signed = v => { const t = Math.min(1, Math.abs(v)), s = v >= 0 ? POS : NEG; return [s[0]/255*t, s[1]/255*t, s[2]/255*t]; };
+function content(k, l, i){
+  const m = rho[l][i];
+  if(k <= 2) return [0, 0, 0];
+  if(k === 8) return signed(U[l][i]*sU);
+  if(k === 9) return signed(M[0][l]*U[l][i]*sU);
+  if(k === 10) return l === 0 ? signed(A0[i]*sA) : [0, 0, 0];
+  if(k === 11) return l === 0 ? signed(AF[i]*sAF) : [0, 0, 0];
+  if(k === 5 || k === 6 || k === 7 || k >= 12){   // the engine's blend, split between the layers so that their sum is it
+    let ws = 0, tot = 0; for(let c = 0; c < C; c++){ const v = Math.max(0, rho[c][i]); ws += v*v; tot += v; }
+    if(ws < 1e-12) return [0, 0, 0];
+    const a = (1 - Math.exp(-tot*EXPO))*m*m/ws/ws, out = [0, 0, 0];
+    for(let c = 0; c < C; c++){ const v = Math.max(0, rho[c][i]); for(let j = 0; j < 3; j++) out[j] += v*v*PAL[c][j]*a; }
+    return out;
+  }
+  const t = 1 - Math.exp(-m*EXPO); return PAL[l].map(v => v*t);
+}
+const off = [0, 1, 2].map(() => { const c = document.createElement("canvas"); c.width = WX; c.height = WY; return c; });
+const oc = off.map(c => c.getContext("2d")), imgs = oc.map(o => o.createImageData(WX, WY));
+function bake(kFrom, kTo, mix){
+  for(let l = 0; l < C; l++){ const px = imgs[l].data;
+    for(let i = 0; i < NN; i++){ const a = content(kFrom, l, i), b = mix < 1 ? content(kTo, l, i) : a;
+      const p = mix >= 1 ? content(kTo, l, i) : a.map((v, j) => v + (b[j] - v)*mix);
+      px[4*i] = 255*p[0]; px[4*i + 1] = 255*p[1]; px[4*i + 2] = 255*p[2]; px[4*i + 3] = 255; }
+    oc[l].putImageData(imgs[l], 0, 0); }
+}
+// the view: each layer an affine map from cells to the frame; flat, all three share one
+const ISO = 15, GAP = 200, ISO_K = [2, 3, 8, 9];
+const flatM = [CS, 0, 0, CS, BX, BY];
+function isoM(l){ const s = ISO, a = 0.866*s, b = 0.3*s, c_ = -0.866*s, e = 0.3*s;
+  return [a, b, c_, e, W/2 - (a*WX/2 + c_*WY/2), BYC + (l - 1)*GAP - (b*WX/2 + e*WY/2)]; }
+const lerpM = (p, q, t) => p.map((v, i) => v + (q[i] - v)*t);
+const setM = m => g.setTransform(d*m[0], d*m[1], d*m[2], d*m[3], d*m[4], d*m[5]);
+const at = (m, x, y) => [m[0]*x + m[2]*y + m[4], m[1]*x + m[3]*y + m[5]];
+
+function drawBuild(T){
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  const i = Math.max(0, SC.findIndex(s => T < s.t1)) , sc = SC[T >= T_RUN ? SC.length - 1 : i], prev = SC[SC.indexOf(sc) - 1];
+  const k = sc.k, kPrev = prev ? prev.k : 0, dt = T - sc.t0;
+  // the circles fade in, one colour a beat after the other
+  const s3 = SC.find(s => s.k === 3);
+  for(let c = 0; c < C; c++){ const f = k < 3 ? 0 : k > 3 ? 1 : clamp((T - s3.t0 - c*450)/900), e = f*f*(3 - 2*f), t = target[c], r = rho[c];
+    for(let j = 0; j < NN; j++) r[j] = t[j]*e; }
+  const mix = ease(clamp(dt/700)); bake(kPrev, k, mix);
+  const isoA = ISO_K.includes(kPrev) ? 1 : 0, isoB = ISO_K.includes(k) ? 1 : 0, isoT = isoA + (isoB - isoA)*ease(clamp(dt/1100));
+  const scl = CS + (ISO - CS)*isoT;
+  g.globalAlpha = clamp((T - T0 + 350)/600);
+  g.globalCompositeOperation = "lighter"; g.imageSmoothingEnabled = false;
+  for(let l = C - 1; l >= 0; l--){
+    setM(lerpM(flatM, isoM(l), isoT));
+    g.drawImage(off[l], 0, 0);
+    g.strokeStyle = css(PAL[l], 0.32); g.lineWidth = 1.2/scl; g.beginPath();   // each layer's grid in its own colour; stacked, they add up to white
+    for(let x = 0; x <= WX; x++){ g.moveTo(x, 0); g.lineTo(x, WY); } for(let y = 0; y <= WY; y++){ g.moveTo(0, y); g.lineTo(WX, y); } g.stroke();
+    g.strokeStyle = css(PAL[l], 0.5 + 0.4*isoT); g.lineWidth = 2.5/scl; g.strokeRect(0, 0, WX, WY);
+  }
+  g.globalCompositeOperation = "source-over"; g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1;
+  // the weight each layer is multiplied by, beside it
+  if(k === 9 || (kPrev === 9 && mix < 1)){
+    const al = k === 9 ? mix : 1 - mix;
+    g.font = "600 30px 'IBM Plex Mono', monospace"; g.textAlign = "right"; g.textBaseline = "middle";
+    for(let l = 0; l < C; l++){ const [x, y] = at(lerpM(flatM, isoM(l), isoT), 0, WY), v = M[0][l];
+      g.globalAlpha = al; g.fillStyle = css(PAL[l].map(q => 0.35 + 0.65*q)); g.fillText("×" + (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1), x - 8, y); }
+    g.globalAlpha = 1; }
+  // the kernel: every cell of it, over the picture, and its profile through the middle under it
+  const kOn = k === 6 || k === 7, kWas = kPrev === 6 || kPrev === 7, kA = kOn ? (kWas ? 1 : smooth(dt/450)) : kWas ? 1 - smooth(dt/350) : 0;
+  if(kA > 0.01){
+    const n = 2*KR + 1, K = kern[0], x0 = BX + (WX/2 - KR - 0.5)*CS, y0 = BY + 2*CS;
+    let pp = 1e-12, pn = 1e-12; for(const v of K){ pp = Math.max(pp, v); pn = Math.max(pn, -v); }
+    g.globalAlpha = 0.55*kA; g.fillStyle = "#000"; g.fillRect(BX, BY, BW, BH);
+    g.globalAlpha = kA; g.fillRect(x0 - 4, y0 - 4, n*CS + 8, n*CS + 8);
+    for(let j = 0; j < n; j++) for(let i2 = 0; i2 < n; i2++){
+      const v = K[j*n + i2], t = Math.abs(v)/(v >= 0 ? pp : pn), s = v >= 0 ? POS : NEG, b = 0.06 + 0.94*Math.min(1, t);
+      g.fillStyle = Math.abs(v) < 1e-9 ? "rgb(22,24,28)" : `rgb(${Math.round(18 + (s[0] - 18)*b)},${Math.round(20 + (s[1] - 20)*b)},${Math.round(24 + (s[2] - 24)*b)})`;
+      g.fillRect(x0 + i2*CS + 1.5, y0 + j*CS + 1.5, CS - 3, CS - 3); }
+    g.strokeStyle = css(PAL[0]); g.lineWidth = 3; g.strokeRect(x0 - 4, y0 - 4, n*CS + 8, n*CS + 8);
+    const py0 = y0 + n*CS + 18, ph = BY + BH - 12 - py0, zy = py0 + ph*0.42, L = prof.length; let pm = 1e-12;
+    for(const v of prof) pm = Math.max(pm, Math.abs(v)); for(const b of bells) for(const v of b) pm = Math.max(pm, -v*0.84, v*0.84/0.42*0.58);
+    const X = i2 => x0 + (i2 + 0.5)/L*n*CS, Y = v => zy - v/pm*ph*0.5;
+    g.fillStyle = "rgba(0,0,0,.85)"; g.fillRect(x0 - 4, py0 - 6, n*CS + 8, ph + 8);
+    for(const [sg, col] of [[1, POS], [-1, NEG]]){
+      const grad = g.createLinearGradient(0, zy - sg*ph*0.5, 0, zy);
+      grad.addColorStop(0, `rgba(${col.join(",")},.42)`); grad.addColorStop(1, `rgba(${col.join(",")},.04)`);
+      g.fillStyle = grad; g.beginPath(); g.moveTo(X(0), zy);
+      for(let i2 = 0; i2 < L; i2++) g.lineTo(X(i2), sg*prof[i2] > 0 ? Y(prof[i2]) : zy);
+      g.lineTo(X(L - 1), zy); g.closePath(); g.fill(); }
+    g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, zy); g.lineTo(x0 + n*CS, zy); g.stroke();
+    g.lineWidth = 3; g.lineCap = "round";
+    for(let i2 = 0; i2 < L - 1; i2++){ const v = (prof[i2] + prof[i2 + 1])/2;
+      g.strokeStyle = `rgba(${(v >= 0 ? POS : NEG).join(",")},.9)`; g.beginPath(); g.moveTo(X(i2), Y(prof[i2])); g.lineTo(X(i2 + 1), Y(prof[i2 + 1])); g.stroke(); }
+    g.setLineDash([6, 5]); g.lineWidth = 2;   // the two bells it is the sum of
+    for(const b of bells){ g.strokeStyle = b[(L - 1) >> 1] >= 0 ? "rgba(90,150,255,.75)" : "rgba(255,90,90,.75)"; g.beginPath();
+      for(let i2 = 0; i2 < L; i2++) i2 ? g.lineTo(X(i2), Y(b[i2])) : g.moveTo(X(i2), Y(b[i2])); g.stroke(); }
+    g.setLineDash([]); g.globalAlpha = 1;
+  }
+  return k;
+}
+
+/* ------------------------------------------------------------ the engine
+   The live field is the site's own page in a frame with its controls hidden, driven through the window.FL handle
+   it exposes. It never runs by itself here: this page's clock asks it for each step, so a recording made frame by
+   frame comes out the same as what plays. A published copy whose own index is this page carries it as engine.html. */
+const ENGINE_CSS = `body{margin:0!important;overflow:hidden!important;background:#04080B!important}
+body>*:not(.page),.page>*:not(.app){display:none!important}
+.page{padding:0!important;margin:0!important;max-width:none!important}
+.app{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;aspect-ratio:auto!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+.app>*:not(#cv){display:none!important}`;
+function lerpCfg(a, b, t){
+  const L = (x, y) => x + (y - x)*t, c = { ...(t < 0.5 ? a : b) };
+  c.mat = a.mat.map((v, i) => L(v, b.mat[i]));
+  for(const k of ["force", "repel", "beta", "noise", "expo", "radMin", "radMax"])
+    if(typeof a[k] === "number" && typeof b[k] === "number") c[k] = L(a[k], b[k]);
+  c.kernels = a.kernels.map((ka, i) => {
+    const kb = b.kernels[i], ta = ka.terms || [], tb = kb.terms || [];
+    if(ka.type !== kb.type || ta.length !== tb.length) return JSON.parse(JSON.stringify(t < 0.5 ? ka : kb));
+    return { ...(t < 0.5 ? ka : kb), R: L(ka.R, kb.R), feather: L(ka.feather, kb.feather),
+             terms: ta.map((x, j) => ({ a: L(x.a, tb[j].a), r: L(x.r, tb[j].r), w: L(x.w, tb[j].w) })) };
+  });
+  return c;
+}
+function atRes(cfg, N){ const k = N/cfg.N, c = JSON.parse(JSON.stringify(cfg)); c.N = N; c.radMin *= k; c.radMax *= k; for(const kn of c.kernels) kn.R *= k; return c; }
+const fe = $("eng"); let FL = null, win = null, cfgCoarse = null, cfgFine = null, cfgIntro = null, introState = null, sweep = [], sweepNames = [];
+const engineUp = new Promise(res => {
+  fe.addEventListener("load", () => {
+    let dd; try{ dd = fe.contentDocument; }catch(e){ dd = null; }
+    if(!dd) return res(false);
+    const st = dd.createElement("style"); st.textContent = ENGINE_CSS; dd.head.appendChild(st);
+    let tries = 0;
+    const poll = () => { let w; try{ w = fe.contentWindow; }catch(e){ return res(false); }
+      if(w.FL){ FL = w.FL; win = w; FL.S.running = false; res(true); }
+      else if(++tries > 300) res(false); else setTimeout(poll, 50); };
+    poll();
+  });
+  setTimeout(() => res(false), 25000);
+});
+fetch("engine.html", { method: "HEAD" }).then(r => r.ok ? "engine.html" : "index.html", () => "index.html").then(src => fe.src = src);
+const ready = Promise.all([engineUp, fetch("worlds.json").then(r => r.json()).catch(() => null)]).then(async ([ok, j]) => {
+  const it = ok && j && j.setups.find(s => s.name === WORLD);
+  if(!it){ FL = null; return false; }
+  const raw = it.cfg;
+  // the coarse run: a grid on which the kernel reaches UP*KR cells, so KR of the picture's
+  cfgCoarse = atRes(raw, Math.round(raw.N*UP*KR/raw.radMax)); Object.assign(cfgCoarse, { force: 70, repel: 0, beta: 2.5 });   // on so coarse a grid any repel makes the mass flip back and forth
+  cfgFine = atRes(raw, RES);
+  { const ok_ = SWEEP.map(n => j.setups.find(s => s.name === n)).filter(s => s && s.cfg.C === raw.C && !s.cfg.square);
+    sweep = ok_.map(s => atRes(s.cfg, RES)); sweepNames = ok_.map(s => s.name); }
+  win.Math.random = mulberry32(7*7919);
+  FL.applyConfig(cfgCoarse); FL.S.running = false;
+  M = CH.map(c => CH.map(dd => raw.mat[c*raw.C + dd])); FORCE = raw.force; REPEL = raw.repel;
+  if(win.makePalette){ const p = win.makePalette(raw.C, raw.palette || "Spectrum"); PAL = CH.map(c => p[c]); }
+  buildMat(); convolve(); makePatches();
+  // the opening world, from a start everywhere, run ahead so the video opens on a world already alive; kept, to open on again
+  const io = j.setups.find(s => s.name === INTRO_WORLD);
+  if(io){ cfgIntro = atRes(io.cfg, RES); FL.applyConfig(cfgIntro); FL.S.seedMode = "noise"; FL.reseed(); FL.S.running = false;
+    for(let n = 0; n < WARM; ){ for(let i = 0; i < 6 && n < WARM; i++, n++) FL.step(); if(!REC) await new Promise(r => requestAnimationFrame(r)); }
+    introState = FL.readRho(); }
+  return true;
+});
+
+const IW = W, IH = H;
+const spanX = () => Math.min(FL.S.NX, FL.S.NY*IW/IH), zOf = cs => cs*spanX()/IW, csOf = z => z*IW/spanX();
+// the picture's three circles, handed to the engine: each of our cells UP x UP of its
+function hand(){
+  FL.applyConfig(cfgCoarse);
+  const S = FL.S, NX = S.NX, NY = S.NY, out = new Float32Array(NX*NY*S.C);
+  const x0 = Math.round(NX/2 - WX*UP/2), y0 = Math.round(NY/2 - WY*UP/2);
+  for(let c = 0; c < C; c++) for(let y = 0; y < WY*UP; y++) for(let x = 0; x < WX*UP; x++){   // rows run bottom-up in the texture
+    const yy = NY - 1 - (y0 + y), xx = x0 + x; if(yy < 0 || yy >= NY || xx < 0 || xx >= NX) continue;
+    out[CH[c]*NX*NY + yy*NX + xx] = target[c][Math.floor(y/UP)*WX + Math.floor(x/UP)]; }
+  FL.writeRho(out); S.blend = 0; S.smooth = false; S.panU = S.panV = 0.5; S.zoom = zOf(CS/UP); S.holdUntil = 0; S.running = false;
+}
+// the same world on the fine grid, carrying over the field on screen
+function goBig(){
+  const S = FL.S, NX1 = S.NX, NY1 = S.NY, C1 = S.C, src = FL.readRho(), z1 = S.zoom;   // zoom counts whole worlds, so it carries over
+  FL.applyConfig(cfgFine);
+  const NX = S.NX, NY = S.NY, out = new Float32Array(NX*NY*S.C);
+  for(let c = 0; c < C1; c++) for(let y = 0; y < NY; y++) for(let x = 0; x < NX; x++){
+    const fx = (x + .5)*NX1/NX - .5, fy = (y + .5)*NY1/NY - .5, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
+    const q = (xx, yy) => src[c*NX1*NY1 + ((yy + NY1) % NY1)*NX1 + ((xx + NX1) % NX1)];
+    out[c*NX*NY + y*NX + x] = (q(ix, iy)*(1 - tx) + q(ix + 1, iy)*tx)*(1 - ty) + (q(ix, iy + 1)*(1 - tx) + q(ix + 1, iy + 1)*tx)*ty; }
+  FL.writeRho(out); S.zoom = z1; S.panU = S.panV = 0.5; S.running = false;
+}
+function brush(tool, u, v, rad, amt, only = -1){   // amt: how much the middle of the brush gains, in one colour or in all
+  const S = FL.S; if(!win.paintAt) return;
+  const keep = [S.tool, S.brush, S.flow]; S.tool = tool; S.brush = rad; S.flow = amt; S.paintMask = new Uint8Array(S.C).fill(only < 0 ? 1 : 0);
+  if(only >= 0) S.paintMask[only] = 1;
+  win.paintAt(u, v, 0.05); [S.tool, S.brush, S.flow] = keep;
+}
+/* The rest of the world's mass comes in as soft patches, each of one colour, each colour in its own places, so the
+   world starts as regions of different make-up that then meet -- not every colour everywhere. They grow a little
+   every frame from when the fine grid starts until the frame has opened. */
+let patches = [];
+function makePatches(){
+  const r = mulberry32(4242), C_ = cfgFine.C; patches = [];
+  for(let c = 0; c < C_; c++){ const mine = []; for(let i = 0; i < PATCHES; i++) mine.push({ c, u: r(), v: r(), R: 0.10 + 0.12*r(), k: r() });
+    const sum = mine.reduce((a, b) => a + b.R*b.R, 0);   // a patch of radius R holds about amt * 0.75 * 0.55 * pi * R^2
+    for(const b of mine){ b.amt = cfgFine.density*MASS*0.8/(0.75*0.55*Math.PI*sum); patches.push(b); } }
+  patches.sort((a, b) => a.k - b.k);
+}
+function deposit(list, frac){ const S = FL.S; for(const b of list) brush("noise", b.u, b.v, b.R*S.NY, b.amt*frac, b.c); }
+// show only a rectangle of the engine's frame, with the world's middle in the middle of that rectangle
+function clip(e){   // e: 0 the picture's box, 1 the whole frame
+  const l = BX*(1 - e), t = BY*(1 - e), r = (W - BX - BW)*(1 - e), b = (H - BY - BH)*(1 - e);
+  fe.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px round ${4*(1 - e)}px)`;
+  const S = FL.S, cpp = spanX()/(IW*S.zoom), dy = (BYC - H/2)*(1 - e);
+  S.panU = 0.5; S.panV = 0.5 + dy*cpp/S.NY;
+}
+// the matrix as it stands while the rule glides, without numbers
+const hud = $("hud"), hg = hud.getContext("2d"); let hudCfg = null;
+function drawHud(cfg){
+  if(cfg === hudCfg) return; hudCfg = cfg;
+  const C_ = cfg.C, pal = win && win.makePalette ? win.makePalette(C_, cfg.palette || "Spectrum") : null, col = c => pal ? css(pal[c]) : "#fff";
+  hg.setTransform(2, 0, 0, 2, 0, 0); hg.clearRect(0, 0, 170, 170); hg.fillStyle = "rgba(0,0,0,.72)"; hg.fillRect(0, 0, 170, 170);
+  const o = 10, cs = (170 - 2*o - 16)/C_, mx = o + 16, my = o + 16;
+  for(let c = 0; c < C_; c++){ hg.fillStyle = col(c);
+    hg.beginPath(); hg.arc(mx + c*cs + cs/2, o + 6, 4.5, 0, 6.2832); hg.fill();
+    hg.beginPath(); hg.arc(o + 6, my + c*cs + cs/2, 4.5, 0, 6.2832); hg.fill(); }
+  for(let r = 0; r < C_; r++) for(let c = 0; c < C_; c++){ const v = cfg.mat[r*C_ + c], a = Math.min(1, Math.abs(v))*0.9;
+    hg.fillStyle = v >= 0 ? `rgba(70,130,255,${a})` : `rgba(255,70,70,${a})`; hg.fillRect(mx + c*cs + 1, my + r*cs + 1, cs - 2, cs - 2); }
+}
+
+/* The run, on the page's clock. Phase 0: the coarse grid, cells showing. 1: the fine grid, the view backing off and
+   the rest of the mass coming in. 2: the frame opens to the whole video, then the rule glides from world to world.
+   Jumping into the middle of it (scrubbing) starts that phase afresh: a simulation cannot be rewound. */
+const sim = { phase: -1, acc: 0, dep: 0, bi: 0, ruleKey: "", live: null };
+const T_DEP = T_FINE + 200, W_DEP = T_OPEN + RUN.open*1000 - T_DEP;   // when the patches grow
+const ruleAt = T => {   // which rule holds at T: [from, to, 0..1], indices into [cfgFine, ...sweep]
+  if(T < T_SWEEP || !sweep.length) return [0, 0, 0];
+  const n = Math.min(sweep.length - 1, Math.floor((T - T_SWEEP)/(RUN.world*1000))), u = clamp((T - T_SWEEP - n*RUN.world*1000)/(RUN.glide*1000));
+  return [n, n + 1, smooth(u)];
+};
+function simTick(T, dt, jumped){
+  if(!FL) return;
+  const phase = T < T0 + 400 && cfgIntro ? 9 : T < T_RUN ? -1 : T < T_FINE ? 0 : T < T_OPEN ? 1 : T < T_GRID + 700 ? 2 : -1;
+  if(phase < 0){ sim.phase = -1; return; }
+  const S = FL.S, rules = [cfgFine, ...sweep];
+  if(phase === 9){
+    // the opening: the whole frame, fast; then the view dives until one cell is one square of the picture's grid, inside its box
+    if(sim.phase !== 9 || jumped){ FL.applyConfig(cfgIntro); if(introState) FL.writeRho(introState); S.running = false; sim.phase = 9; sim.acc = 0; }
+    const u = clamp((T - T_DIVE)/(INTRO.zoom*1000)), e = ease(u);
+    S.zoom = Math.exp(e*Math.log(zOf(CS))); S.smooth = csOf(S.zoom) < 4; clip(1 - smooth((u - 0.3)/0.7));
+    sim.acc += dt*120*(1 - u)/1000;
+    let n = 0; while(sim.acc >= 2 && n < 4){ FL.step(); FL.step(); sim.acc -= 2; n += 2; } if(sim.acc > 6) sim.acc = 0;
+    FL.render(); return;
+  }
+  if(phase !== sim.phase || jumped){
+    const seq = !jumped && phase === sim.phase + 1 && sim.phase >= 0 && sim.phase < 9;
+    if(!seq){ hand(); sim.dep = 0; sim.ruleKey = ""; if(phase >= 1){ goBig(); sim.dep = clamp((T - T_DEP)/W_DEP); deposit(patches, sim.dep); } if(phase === 2) S.zoom = 1; }
+    else if(phase === 1){ goBig(); sim.dep = 0; }
+    sim.phase = phase; sim.acc = 0;
+  }
+  // the view
+  const k60 = dt/16.667;
+  if(phase === 0){ S.smooth = false; S.zoom = zOf(CS/UP); clip(0); }
+  if(phase === 1){ S.zoom += (1.15 - S.zoom)*(1 - Math.pow(1 - 0.02, k60)); S.smooth = csOf(S.zoom) < 4; clip(0); }
+  if(phase >= 1 && sim.dep < 1 && T > T_DEP && dt > 0){   // four patches a frame, in turn
+    const f = Math.min(1 - sim.dep, dt/W_DEP), four = [0, 1, 2, 3].map(i => patches[(sim.bi + i) % patches.length]);
+    deposit(four, f*patches.length/4); sim.bi = (sim.bi + 4) % patches.length; sim.dep += f; }
+  if(phase === 2){ const e = smooth((T - T_OPEN)/(RUN.open*1000)); S.smooth = true; S.zoom += (1 - S.zoom)*(1 - Math.pow(1 - 0.06, k60)); clip(e);
+    // the rule, gliding from one world's to the next
+    const [a, b, u] = ruleAt(T), key = a + ":" + b + ":" + u.toFixed(3);
+    if(key !== sim.ruleKey){ sim.ruleKey = key; sim.live = u <= 0 ? rules[a] : u >= 1 ? rules[b] : lerpCfg(rules[a], rules[b], u); FL.applyConfig(sim.live); S.running = false; }
+    drawHud(sim.live || cfgFine);
+  }
+  // the steps: 60 a second, always two at a time. On a grid this coarse some colours hand their mass to the next cell
+  // and take it back on alternate steps; shown every step that flickers, shown every second step it is the steady
+  // texture it really is. (A 30-frame video shows every second step anyway.)
+  sim.acc += dt*60/1000;
+  let n = 0; while(sim.acc >= 2 && n < 4){ FL.step(); FL.step(); sim.acc -= 2; n += 2; } if(sim.acc > 6) sim.acc = 0;
+  FL.render();
+}
+
+/* ------------------------------------------------------------ one frame of the video, from its time alone */
+const cap = $("cap"), form = $("form"), gridv = $("gridv"), gridph = $("gridph");
+for(let i = 0; i < 12; i++){ const e = document.createElement("div"); e.textContent = "world"; gridph.appendChild(e); }
+if(GRID_VIDEO){ gridv.src = GRID_VIDEO; gridv.hidden = false; gridph.hidden = true; }
+const fade = (T, t0, t1, a = 350, b = 300) => Math.min(smooth((T - t0)/a), smooth((t1 - T)/b));
+let lastCap = null;
+function show(T, dt, jumped){
+  const k = drawBuild(Math.min(T, T_RUN + 5000));
+  // the line of text
+  let text = "", a = 0;
+  if(T < T_RUN){ const s = SC.find(s_ => T < s_.t1) || SC[SC.length - 1]; text = s.cap; a = fade(T, s.t0, s.t1); }
+  else if(T < T_FINE){ text = CAP_COARSE; a = fade(T, T_RUN, T_FINE); }
+  else if(T < T_OPEN){ text = CAP_FINE; a = fade(T, T_FINE, T_OPEN); }
+  if(text !== lastCap){ cap.innerHTML = text; lastCap = text; } cap.style.opacity = a;
+  // the formula under the picture, and the matrix
+  for(const e of form.children){ const s = SC.find(s_ => s_.k === +e.dataset.at); e.style.opacity = s ? fade(T, s.t0, s.t1, 400, 300) : 0; }
+  const s7 = SC.find(s => s.k === 7);
+  mat.style.opacity = s7 ? Math.min(smooth((T - s7.t0)/500), 1 - smooth((T - T_OPEN)/600)) : 0;
+  for(const e of mat.querySelectorAll("[data-r]")) e.classList.toggle("row", T < T_RUN && k >= 9 && k <= 11 && e.dataset.r === "0");
+  // the engine over the picture, then the whole frame
+  const engA = FL ? Math.max(cfgIntro ? 1 - smooth((T - T0 + 250)/600) : 0, Math.min(smooth((T - T_RUN)/500), 1 - smooth((T - T_GRID)/700))) : 0;
+  fe.style.opacity = engA; $("msg").style.display = !FL && T >= T_RUN && T < T_GRID ? "block" : "none";
+  cv.style.opacity = 1 - smooth((T - T_OPEN)/(RUN.open*1000));
+  simTick(T, dt, jumped);
+  hud.style.opacity = FL ? Math.min(smooth((T - T_OPEN - RUN.open*1000)/600), 1 - smooth((T - T_GRID)/500))*0.9 : 0;
+  // the grid of worlds, the name and the link
+  const gA = smooth((T - T_GRID)/700); gridv.style.opacity = gridph.style.opacity = gA;
+  if(GRID_VIDEO){ if(gA > 0 && gridv.paused && playing){ const p = gridv.play(); if(p && p.catch) p.catch(() => {}); } if(gA <= 0 && !gridv.paused){ gridv.pause(); gridv.currentTime = 0; } }
+  $("end").style.opacity = smooth((T - T_END)/600);
+  $("wm").style.opacity = Math.max(Math.min(smooth((T - 300)/500), 1 - smooth((T - T_DIVE)/400)), Math.min(smooth((T - T_OPEN - 400)/600), 1 - smooth((T - T_END)/400)));
+}
+
+/* ------------------------------------------------------------ the player */
+let T = 0, playing = !REC, lastNow = 0, lastShown = -1;
+const fmt = ms => (ms/1000).toFixed(1).padStart(4, "0") + " / " + (TOTAL/1000).toFixed(1) + " s";
+function fit(){ $("stage").style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth/W, innerHeight/H)})`; }
+addEventListener("resize", fit); fit();
+function worldAt(){ if(T < T0) return INTRO_WORLD; if(T < T_RUN || T >= T_GRID) return ""; const [a, b, u] = ruleAt(T), nm = [WORLD, ...sweepNames];
+  return u > 0 && u < 1 ? nm[a] + " → " + nm[b] : nm[u >= 1 ? b : a]; }
+function paintUI(){ $("wname").textContent = worldAt(); $("seek").value = Math.round(T/TOTAL*1000); $("time").textContent = fmt(T); $("play").textContent = playing ? "pause" : "play"; }
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = playing ? Math.min(100, now - lastNow) : 0; lastNow = now;
+  if(playing){ T += dt; if(T >= TOTAL){ T = 0; lastShown = -1; } }
+  const jumped = lastShown < 0 || T < lastShown || T - lastShown > 400;
+  if(playing || jumped || T !== lastShown){ show(T, dt, jumped); lastShown = T; paintUI(); }
+}
+$("play").onclick = () => { playing = !playing; lastNow = performance.now(); paintUI(); };
+$("seek").oninput = e => { T = +e.target.value/1000*TOTAL; lastShown = -1; };
+addEventListener("keydown", e => {
+  if(e.key === " "){ e.preventDefault(); $("play").onclick(); }
+  if(e.key === "ArrowRight"){ T = Math.min(TOTAL - 1, T + 2000); lastShown = -1; }
+  if(e.key === "ArrowLeft"){ T = Math.max(0, T - 2000); lastShown = -1; }
+  if(e.key === "Home"){ T = 0; lastShown = -1; }
+});
+// for a recorder: wait for PROMO.ready, then call PROMO.tick(1000/30) and take a picture, over and over
+window.PROMO = { total: TOTAL, ready: ready.then(() => window.MathJax && MathJax.startup ? MathJax.startup.promise : null).then(() => document.fonts.ready),
+  seek(t){ T = t; show(T, 0, true); lastShown = T; }, tick(dt){ show(T, dt, lastShown < 0); lastShown = T; T += dt; return T < TOTAL; } };
+ready.then(() => { $("msg").textContent = "the simulation could not be loaded here"; lastShown = -1; if(!REC){ lastNow = performance.now(); requestAnimationFrame(frame); } });
+</script>
