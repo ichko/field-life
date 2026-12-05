@@ -72,6 +72,7 @@ seed has to arrive already holding what the picture costs.
 | `worlds.json`, `worlds/` | the worlds shelf: 120 worlds with a thumbnail and an animation each, plus the lizard |
 | `gliders.json`, `gliders/` | the creatures shelf: seven of them, same shape |
 | `talk.html` | the talk: particle life, MaCE, then Field Life built step by step and run on this page's engine. Arrow keys or click to move, f for fullscreen; linked under the simulation |
+| `leuven.html`, `leuven-media/` | a 15-minute talk (KU Leuven, December 2026): what the system borrows from physics and why, with the simulations as rendered videos. Arrow keys or click to move, f for fullscreen; live at [izhv.eu/field-life/leuven.html](https://www.izhv.eu/field-life/leuven.html) |
 | `slides.html` | a short talk, 16:10: particle life, MaCE, and particles as channels. The field slides run this page's own engine in a frame, so serve the folder to see them. Arrow keys to move, f for fullscreen |
 | `worlds.html` | a gallery of the 120 worlds, sortable, with the preset for each |
 | `presets.json` | eighteen setups made by hand rather than found |

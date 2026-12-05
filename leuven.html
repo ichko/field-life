@@ -89,6 +89,23 @@ body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); o
 #fl-vid.on{opacity:1}
 div#fl-vid{display:grid; place-items:center; border:2px dashed rgba(255,255,255,.28); box-sizing:border-box; background:rgba(4,8,11,.92); font:400 20px/1.4 var(--mono); color:var(--mut); text-align:center}
 
+/* training Field Life: the target picture, then the trained world as two videos in a square frame */
+.pl[data-sim="lizb"] .plview{height:620px}
+.pl[data-sim="lizb"].on{gap:14px}
+.lizemoji{position:absolute; left:310px; top:60px; width:500px; height:500px; object-fit:contain; opacity:0; transition:opacity .6s ease}
+.lizvid{position:absolute; left:250px; top:0; width:620px; height:620px; border-radius:4px; opacity:0; transition:opacity .6s ease; background:#000}
+.lizvid.on, .lizemoji.on{opacity:1}
+div.lizvid{display:grid; place-items:center; border:2px dashed rgba(255,255,255,.28); box-sizing:border-box; font:400 20px/1.4 var(--mono); color:var(--mut); text-align:center}
+
+/* the last slide: the hourglass video on the left, thanks, QR code and links on the right */
+.endvid{position:absolute; left:150px; top:0; width:660px; height:900px; aspect-ratio:auto; box-sizing:border-box}
+video.endvid{background:#000; object-fit:cover}
+.endside{position:absolute; left:900px; right:90px; top:50%; transform:translateY(-50%); display:grid; justify-items:start; gap:18px}
+.thanks{margin:0 0 20px; font-family:var(--display); font-weight:600; font-size:84px; letter-spacing:-.02em; color:#fff}
+.hgqr{display:block; width:220px; height:220px; padding:0; border-radius:6px; overflow:hidden; margin-bottom:8px}
+.hgqr svg{display:block; width:100%; height:100%; shape-rendering:crispEdges}
+.endlink{padding:10px 16px; border-radius:4px; font:500 24px/1 var(--mono); color:#fff; text-decoration:none; border:1px solid rgba(255,255,255,.25)}
+
 /* a content slide: heading on top, body under it */
 .page{padding:70px 90px}
 .page.on{display:flex; flex-direction:column}
@@ -114,6 +131,12 @@ div#fl-vid{display:grid; place-items:center; border:2px dashed rgba(255,255,255,
 .vidrow{display:flex; gap:64px; align-items:center; flex:1; min-height:0}
 .vid{height:650px; aspect-ratio:1280/1400; background:#000; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,255,.3)}
 .vidph{height:650px; aspect-ratio:1280/1400; box-sizing:border-box}
+.sqmid{width:560px; height:560px; aspect-ratio:auto; flex:none; box-sizing:border-box}
+video.sqmid, img.sqmid{background:#000; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,255,.3); object-fit:contain}
+.widevid{width:1152px; height:288px; align-self:center; flex:none; background:#fff; border-radius:4px; margin-bottom:44px}
+.vidtext.wide{gap:22px}
+.vidtext.wide .big{font-size:46px}
+.vidtext.wide .src{margin-top:14px}
 .vidtext{display:flex; flex-direction:column; gap:34px}
 .vidtext .big{margin:0; font-family:var(--display); font-weight:600; font-size:54px; line-height:1.12; letter-spacing:-.015em; color:#fff}
 .vidtext .big.dim{color:var(--accent)}
@@ -127,6 +150,14 @@ video.sq{background:#000; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,2
 .stack{padding:44px 60px 34px}
 .stack.on{align-items:center}
 .stack h2{margin:0 0 20px; font-size:40px; text-align:center}
+.kernimg{width:1280px; height:auto; flex:none; margin:70px 0 50px}
+.duo{display:flex; gap:44px; justify-content:center}
+.duo figure{margin:0; text-align:center}
+.duov{width:570px; height:570px; aspect-ratio:auto; box-sizing:border-box; display:grid}
+video.duov{display:block; background:#000; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.duo figcaption{margin-top:12px; font-size:24px; color:var(--mut)}
+.banner{margin-top:auto; width:1260px; height:240px; aspect-ratio:auto; flex:none; box-sizing:border-box; border-radius:6px}
+video.banner{display:block; object-fit:cover; background:#000}
 .sqbig{width:660px; height:660px; flex:none; background:#000; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,255,.3)}
 .under{margin:16px 0 0; font-size:26px; line-height:1.3; color:var(--fg); text-align:center}
 .def{margin:-14px 0 54px; font-size:30px; line-height:1.35; color:var(--mut)}
@@ -273,6 +304,77 @@ video.sq{background:#000; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,2
   </div>
 </section>
 
+<section class="slide page">
+  <h2>Guided search in ALife worlds</h2>
+  <ul class="pts">
+    <li>Random: sample rules and look</li>
+    <li>Scored: sample rules and keep the ones that score well</li>
+    <li>Gradient descent: write down an objective and fit the rule to it</li>
+  </ul>
+</section>
+
+<section class="slide page">
+  <h2>Neural Cellular Automata</h2>
+  <video class="widevid" autoplay loop muted playsinline src="leuven-media/nca-training.mp4"></video>
+  <div class="vidtext wide">
+    <p class="big">A way to search the space of cellular automata with gradient descent.</p>
+    <p class="big dim">The same search that drives all of machine learning.</p>
+    <p class="src">Video and method: Mordvintsev, Randazzo, Niklasson &amp; Levin, <i>Growing Neural Cellular Automata</i>, Distill (2020), CC-BY 4.0</p>
+  </div>
+</section>
+
+<section class="slide page">
+  <h2>Can particles be trained with gradient descent?</h2>
+  <div class="vidrow">
+    <video class="sqmid" autoplay loop muted playsinline src="leuven-media/npa-lizard.mp4"></video>
+    <div class="vidtext">
+      <p class="big">Yes.</p>
+      <p class="big dim">But it is harder: the authors call the training &ldquo;highly sensitive to hyperparameters&rdquo;.</p>
+      <p class="src">Video and quote: Kim, Pajouheshgar, S&uuml;sstrunk, Jakob &amp; Park,<br><i>Neural Particle Automata</i>, arXiv:2601.16096 (2026), CC BY-SA 4.0<br>selforg-npa.github.io</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide page stack" data-sim="lizb">
+  <h2>Trained like any Neural Cellular Automaton</h2>
+  <div class="duo">
+    <figure><video class="duov" id="liz-a" muted playsinline loop preload="auto" src="leuven-media/lizard-A.mp4"></video><figcaption>three colours draw the lizard</figcaption></figure>
+    <figure><video class="duov" id="liz-b" muted playsinline loop preload="auto" src="leuven-media/lizard-B.mp4"></video><figcaption>all 12 colours: the other nine are scaffold</figcaption></figure>
+  </div>
+  <p class="under">Every step is differentiable, end to end, so gradient descent can fit the rule.</p>
+</section>
+
+<section class="slide page">
+  <h2>Summary</h2>
+  <ul class="pts">
+    <li>The real world inspires Artificial Life, so we borrow properties from it</li>
+    <li>Mass conservation, from MaCE</li>
+    <li>Push and pull, like charge, from Particle Life, made continuous</li>
+    <li>Being continuous, the space of rules can be searched with gradient descent</li>
+  </ul>
+  <video class="banner" autoplay loop muted playsinline src="leuven-media/fieldlife-banner.mp4"></video>
+</section>
+
+<section class="slide page">
+  <h2>What is next: more physics in cellular automata</h2>
+  <ul class="pts">
+    <li>Gravity</li>
+    <li>Quantum mechanics</li>
+    <li>&hellip;</li>
+  </ul>
+</section>
+
+<section class="slide" id="s-end">
+  <div class="ph endvid" id="end-vid">video:<br>Field Life poured through an hourglass,<br>under gravity, the rule changing as it runs</div>
+  <div class="endside">
+    <p class="thanks">Thank you</p>
+    <a class="hgqr" href="https://www.izhv.eu/field-life/" target="_blank" rel="noopener" aria-label="izhv.eu/field-life"><svg viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#000" d="M2 2.5h7m4 0h2m3 0h1m1 0h3m1 0h7m-29 1h1m5 0h1m1 0h1m1 0h1m4 0h1m2 0h1m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h5m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m1 0h1m5 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h4m1 0h2m3 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h2m3 0h1m1 0h3m-19 1h3m1 0h2m2 0h4m1 0h1m2 0h3m6 0h2m-28 1h2m1 0h1m3 0h2m3 0h1m2 0h11m2 0h1m-25 1h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h3m-28 1h1m18 0h2m3 0h1m3 0h1m-29 1h1m2 0h1m1 0h2m2 0h1m1 0h5m1 0h1m1 0h3m1 0h1m1 0h4m-29 1h4m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-29 1h2m2 0h8m3 0h11m1 0h2m-29 1h2m3 0h1m4 0h2m2 0h1m1 0h1m1 0h3m3 0h2m1 0h2m-29 1h2m2 0h4m1 0h7m2 0h1m1 0h2m1 0h3m1 0h2m-27 1h3m3 0h1m1 0h2m1 0h1m2 0h2m5 0h1m-24 1h1m2 0h4m3 0h1m3 0h2m2 0h1m3 0h1m2 0h1m-24 1h1m1 0h1m3 0h1m3 0h1m1 0h1m2 0h2m2 0h2m3 0h3m-28 1h1m2 0h1m1 0h3m1 0h3m1 0h1m2 0h11m-20 1h2m1 0h1m4 0h1m2 0h2m3 0h2m1 0h2m-29 1h7m2 0h1m1 0h1m1 0h2m2 0h4m1 0h1m1 0h1m1 0h1m-27 1h1m5 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m3 0h1m-25 1h1m1 0h3m1 0h1m5 0h1m4 0h2m1 0h7m-27 1h1m1 0h3m1 0h1m1 0h5m1 0h1m4 0h1m4 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1m2 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m-28 1h7m4 0h1m1 0h3m2 0h3m2 0h1m3 0h1"/></svg></a>
+    <a class="endlink" href="https://www.izhv.eu/field-life/" target="_blank" rel="noopener">izhv.eu/field-life</a>
+    <a class="endlink" href="https://github.com/ichko/field-life" target="_blank" rel="noopener">github.com/ichko/field-life</a>
+    <a class="endlink" href="https://arxiv.org/abs/2611.32844" target="_blank" rel="noopener">arXiv:2611.32844</a>
+  </div>
+</section>
+
 </div></div>
 
 <div id="frame"></div>
@@ -286,7 +388,7 @@ let cur = -1, step = 0;
 // While the deck is being built in the preview, it always opens on the slide that was just changed.
 // Opened from disk, from a local server or from izhv.eu it is a normal deck: it starts at slide 1 and a
 // refresh comes back to where you were. Set FOCUS to 0 to switch this off everywhere.
-const FOCUS = 10;
+const FOCUS = 16;
 const building = FOCUS > 0 && location.protocol !== "file:" && !/(^|\.)izhv\.eu$|^localhost$|^127\.|^192\.168\.|^10\./.test(location.hostname);
 // A slide with data-steps="n" builds in n stages: each press adds class s1, s2, ...
 // Everything random in the talk comes from here, so every run shows the same thing.
@@ -901,6 +1003,17 @@ SIMS.flb = (() => {
       if(vid.play){ if(run){ try{ vid.currentTime = 0; const p = vid.play(); if(p && p.catch) p.catch(() => {}); }catch(e){} } else vid.pause(); }
     },
     frame(now){ draw(now); }
+  };
+})();
+/* ------------------------------------------------------------ training Field Life
+   The lizard slide of talk.html, shorter: the target, the seed, the trained run, and the same run with every
+   colour shown. The runs are videos recorded from the page's own engine.
+   One view: the trained world growing from its seed, twice: as it was trained to look, and with every colour shown. */
+SIMS.lizb = (() => {
+  const vids = () => [$("liz-a"), $("liz-b")].filter(v => v && v.play);
+  return {   // the two videos are the same run, so they start together
+    enter(){ for(const v of vids()){ try{ v.currentTime = 0; }catch(e){} const p = v.play(); if(p && p.catch) p.catch(() => {}); } },
+    leave(){ for(const v of vids()) v.pause(); }
   };
 })();
 $("pl-rmin").value = 0.3/1.3; $("pl-rmax").value = 1/1.3;
