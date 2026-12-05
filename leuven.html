@@ -1,0 +1,86 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Field Life · Leuven</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+/* The Leuven talk, 7 December 2026. Same look as talk.html, built one slide at a time.
+   The stage is 1440x900 (16:10), scaled to the window. Slides are static for now. */
+:root{
+  --bg:#04080B; --fg:#EEF3F5; --mut:#8FA0A6; --accent:#A78BFA;
+  --display:"Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); overflow:hidden; -webkit-font-smoothing:antialiased}
+#deck{position:fixed; inset:0; overflow:hidden}
+#stage{width:1440px; height:900px; position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); transform-origin:center center}
+.slide{position:absolute; inset:0; display:none}
+.slide.on{display:block}
+.notes{display:none}   /* what I say; never shown on the slide */
+
+/* title */
+.title.on{display:grid; place-items:center; text-align:center}
+.title .words{display:flex; flex-direction:column; align-items:center; gap:28px}
+.title h1{margin:0; font-family:var(--display); font-weight:600; font-size:150px; line-height:.95; letter-spacing:-.025em; color:var(--fg)}
+.title .who{margin:0; font-size:34px; letter-spacing:.01em; color:var(--fg)}
+.title .where{margin:0; font-size:24px; color:var(--mut)}
+
+#nav{position:fixed; right:16px; bottom:12px; display:flex; gap:8px; align-items:center;
+  font:400 12px/1 var(--mono); color:var(--mut); z-index:2; opacity:0; transition:opacity .2s}
+#nav:hover, #nav:focus-within{opacity:.9}
+#nav button{font:500 12px/1 var(--mono); color:var(--fg); background:transparent; border:1px solid rgba(255,255,255,.18);
+  padding:5px 9px; border-radius:2px; cursor:pointer}
+#count{min-width:4.5em; text-align:center; font-variant-numeric:tabular-nums}
+#frame{position:fixed; left:16px; bottom:12px; z-index:2; font:500 13px/1 var(--mono); color:rgba(238,243,245,.55); pointer-events:none}
+</style>
+
+<div id="deck"><div id="stage">
+
+<section class="slide title">
+  <div class="words">
+    <h1>Field Life</h1>
+    <p class="who">Iliya Zhechev</p>
+    <p class="where">Sofia University</p>
+  </div>
+</section>
+
+</div></div>
+
+<div id="frame"></div>
+<div id="nav"><button id="prev" aria-label="Previous slide">←</button><span id="count"></span><button id="next" aria-label="Next slide">→</button></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const slides = [...document.querySelectorAll(".slide")];
+let cur = -1, step = 0;
+// A slide with data-steps="n" builds in n stages: each press adds class s1, s2, ...
+function setStep(k){ const sl = slides[cur]; for(let j = 1; j < 16; j++) sl.classList.toggle("s" + j, j <= k); step = k;
+  $("frame").textContent = `${cur + 1}` + (step > 0 ? `.${step}` : ""); }
+function next(){ const n = +(slides[cur].dataset.steps || 1); if(step < n - 1) setStep(step + 1); else go(cur + 1); }
+function prev(){ if(step > 0) setStep(step - 1); else go(cur - 1, true); }
+function go(i, atEnd = false){
+  i = Math.max(0, Math.min(slides.length - 1, i)); if(i === cur) return;
+  if(cur >= 0) slides[cur].classList.remove("on");
+  cur = i; slides[cur].classList.add("on");
+  setStep(atEnd ? +(slides[cur].dataset.steps || 1) - 1 : 0);
+  $("count").textContent = `${cur + 1} / ${slides.length}`;
+  try{ history.replaceState(null, "", "#" + (cur + 1)); }catch(e){}
+}
+function fit(){ $("stage").style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth/1440, innerHeight/900)})`; }
+addEventListener("resize", fit); fit();
+addEventListener("keydown", e => {
+  if(["ArrowRight", "PageDown", " "].includes(e.key)){ e.preventDefault(); next(); }
+  if(["ArrowLeft", "PageUp"].includes(e.key)){ e.preventDefault(); prev(); }
+  if(e.key === "Home") go(0); if(e.key === "End") go(slides.length - 1);
+  if(e.key === "f" && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+});
+$("prev").onclick = prev; $("next").onclick = next;
+$("deck").addEventListener("click", e => { if(!e.target.closest("a, button")) next(); });
+addEventListener("hashchange", () => go((parseInt(location.hash.slice(1), 10) || 1) - 1));
+go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
