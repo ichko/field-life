@@ -100,6 +100,9 @@ div.lizvid{display:grid; place-items:center; border:2px dashed rgba(255,255,255,
 /* the last slide: the hourglass video on the left, thanks, QR code and links on the right */
 .endvid{position:absolute; left:150px; top:0; width:660px; height:900px; aspect-ratio:auto; box-sizing:border-box}
 video.endvid{background:#000; object-fit:cover}
+/* the showcase: one long video over the whole slide, with the browser's own controls to pause and scrub */
+.showvid{position:absolute; left:0; top:0; width:1440px; height:900px; aspect-ratio:auto; box-sizing:border-box}
+video.showvid{background:#000}
 .endside{position:absolute; left:900px; right:90px; top:50%; transform:translateY(-50%); display:grid; justify-items:start; gap:18px}
 .thanks{margin:0 0 20px; font-family:var(--display); font-weight:600; font-size:84px; letter-spacing:-.02em; color:#fff}
 .hgqr{display:block; width:220px; height:220px; padding:0; border-radius:6px; overflow:hidden; margin-bottom:8px}
@@ -304,6 +307,10 @@ video.banner{display:block; object-fit:cover; background:#000}
   </div>
 </section>
 
+<section class="slide" id="s-show" data-sim="show">
+  <video class="showvid" id="show-vid" controls loop muted playsinline preload="auto" src="leuven-media/fieldlife-showcase.mp4"></video>
+</section>
+
 <section class="slide page">
   <h2>Guided search in ALife worlds</h2>
   <ul class="pts">
@@ -365,7 +372,7 @@ video.banner{display:block; object-fit:cover; background:#000}
 </section>
 
 <section class="slide" id="s-end">
-  <div class="ph endvid" id="end-vid">video:<br>Field Life poured through an hourglass,<br>under gravity, the rule changing as it runs</div>
+  <video class="endvid" id="end-vid" autoplay loop muted playsinline src="leuven-media/fieldlife-hourglass.mp4"></video>
   <div class="endside">
     <p class="thanks">Thank you</p>
     <a class="hgqr" href="https://www.izhv.eu/field-life/" target="_blank" rel="noopener" aria-label="izhv.eu/field-life"><svg viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#000" d="M2 2.5h7m4 0h2m3 0h1m1 0h3m1 0h7m-29 1h1m5 0h1m1 0h1m1 0h1m4 0h1m2 0h1m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h5m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m1 0h1m5 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h4m1 0h2m3 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-19 1h2m3 0h1m1 0h3m-19 1h3m1 0h2m2 0h4m1 0h1m2 0h3m6 0h2m-28 1h2m1 0h1m3 0h2m3 0h1m2 0h11m2 0h1m-25 1h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m2 0h3m-28 1h1m18 0h2m3 0h1m3 0h1m-29 1h1m2 0h1m1 0h2m2 0h1m1 0h5m1 0h1m1 0h3m1 0h1m1 0h4m-29 1h4m1 0h1m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m-29 1h2m2 0h8m3 0h11m1 0h2m-29 1h2m3 0h1m4 0h2m2 0h1m1 0h1m1 0h3m3 0h2m1 0h2m-29 1h2m2 0h4m1 0h7m2 0h1m1 0h2m1 0h3m1 0h2m-27 1h3m3 0h1m1 0h2m1 0h1m2 0h2m5 0h1m-24 1h1m2 0h4m3 0h1m3 0h2m2 0h1m3 0h1m2 0h1m-24 1h1m1 0h1m3 0h1m3 0h1m1 0h1m2 0h2m2 0h2m3 0h3m-28 1h1m2 0h1m1 0h3m1 0h3m1 0h1m2 0h11m-20 1h2m1 0h1m4 0h1m2 0h2m3 0h2m1 0h2m-29 1h7m2 0h1m1 0h1m1 0h2m2 0h4m1 0h1m1 0h1m1 0h1m-27 1h1m5 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m3 0h1m-25 1h1m1 0h3m1 0h1m5 0h1m4 0h2m1 0h7m-27 1h1m1 0h3m1 0h1m1 0h5m1 0h1m4 0h1m4 0h2m1 0h1m-28 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1m2 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m1 0h3m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m-28 1h7m4 0h1m1 0h3m2 0h3m2 0h1m3 0h1"/></svg></a>
@@ -388,7 +395,7 @@ let cur = -1, step = 0;
 // While the deck is being built in the preview, it always opens on the slide that was just changed.
 // Opened from disk, from a local server or from izhv.eu it is a normal deck: it starts at slide 1 and a
 // refresh comes back to where you were. Set FOCUS to 0 to switch this off everywhere.
-const FOCUS = 16;
+const FOCUS = 18;
 const building = FOCUS > 0 && location.protocol !== "file:" && !/(^|\.)izhv\.eu$|^localhost$|^127\.|^192\.168\.|^10\./.test(location.hostname);
 // A slide with data-steps="n" builds in n stages: each press adds class s1, s2, ...
 // Everything random in the talk comes from here, so every run shows the same thing.
@@ -1017,6 +1024,10 @@ SIMS.lizb = (() => {
   };
 })();
 $("pl-rmin").value = 0.3/1.3; $("pl-rmax").value = 1/1.3;
+SIMS.show = {   // the showcase video starts over each time the slide is opened
+  enter(){ const v = $("show-vid"); if(v.play){ try{ v.currentTime = 0; }catch(e){} const p = v.play(); if(p && p.catch) p.catch(() => {}); } },
+  leave(){ const v = $("show-vid"); if(v.pause) v.pause(); }
+};
 function frameLoop(now){ const h = cur >= 0 && SIMS[slides[cur].dataset.sim]; if(h && h.frame && !document.hidden) h.frame(now); requestAnimationFrame(frameLoop); }
 requestAnimationFrame(frameLoop);
 
@@ -1051,7 +1062,7 @@ addEventListener("keydown", e => {
   if(e.key === "f" && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
 });
 $("prev").onclick = prev; $("next").onclick = next;
-$("deck").addEventListener("click", e => { if(!e.target.closest("a, button")) next(); });
+$("deck").addEventListener("click", e => { if(!e.target.closest("a, button, video[controls]")) next(); });
 addEventListener("hashchange", () => { if(building) return; const [i, s] = readPos(); if(i !== cur) go(i, false, s); else setStep(s); });
 let [start, startStep] = readPos();
 if(building){ start = FOCUS - 1; startStep = 0; }
