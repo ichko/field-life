@@ -30,6 +30,110 @@ body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); o
 .title .who{margin:0; font-size:30px; letter-spacing:.01em; color:var(--fg)}
 .title .where{margin:0; font-size:24px; color:var(--mut)}
 
+/* the opening grid: eight worlds, 4 x 2, full width; the video replaces the dashed boxes */
+.gridtitle{position:absolute; left:0; right:0; top:34px; margin:0; text-align:center; font-family:var(--display); font-weight:600; font-size:72px; line-height:1; letter-spacing:-.02em; color:#fff}
+.gridph, .gridvid{position:absolute; left:0; top:150px; width:1440px; height:720px}
+.gridph{display:grid; grid-template-columns:repeat(4, 1fr); grid-template-rows:repeat(2, 1fr)}
+.gridph > div{margin:4px; border:2px dashed rgba(255,255,255,.28); border-radius:6px; display:grid; place-items:center; font:400 20px/1 var(--mono); color:var(--mut)}
+
+/* particle life, as in talk.html: the title, one big simulation, one caption that changes per press */
+/* particle life: the title, one big simulation, and one caption under it that changes per press */
+.pl.on{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px}
+.pl h2{margin:0; font-family:var(--display); font-weight:600; font-size:56px; letter-spacing:-.02em; color:#fff}
+.plview{position:relative; width:1120px; height:700px; opacity:0; transition:opacity .6s ease}
+.pl.s1 .plview{opacity:1}
+.plview canvas{display:block; width:1120px; height:700px; background:#000; border-radius:4px;
+  box-shadow:0 0 0 2px rgba(255,255,255,.38), 0 0 40px rgba(167,139,250,.08)}
+.plmat{position:absolute; top:20px; right:20px; display:grid; grid-template-columns:repeat(4, 66px); grid-auto-rows:66px; gap:3px; transition:opacity .5s ease;
+  padding:14px; background:rgba(0,0,0,.78); border:1px solid rgba(255,255,255,.18); border-radius:4px;
+  opacity:0; transition:opacity .5s ease; pointer-events:none}
+.pl.s7 .plmat{opacity:1}
+.pl.s9 .plmat{opacity:0}
+.pl.s12 .plmat{opacity:1}
+.plmat > div{display:grid; place-items:center; font-family:var(--mono); font-weight:500; font-size:21px; line-height:1; color:#fff; border-radius:2px}
+.plmat .dot{width:24px; height:24px; border-radius:50%}
+.plmat .row{outline:2px solid rgba(255,255,255,.55); outline-offset:-2px}
+.pl h2 .sub{display:inline-block; margin-left:18px; font-family:var(--body); font-weight:400; font-size:18px; letter-spacing:0; color:var(--mut); vertical-align:middle}
+.plcap{position:relative; width:1120px; height:44px}
+.plcap > div{position:absolute; inset:0; text-align:center; font-size:30px; line-height:44px; color:rgba(238,243,245,.92);
+  opacity:0; transform:translateY(6px); transition:opacity .4s ease, transform .4s ease}
+.plcap > div.cur{opacity:1; transform:none}
+.plcap > div.big{font-weight:600; color:#fff}
+.plsliders{position:absolute; left:20px; bottom:20px; display:grid; gap:10px; padding:14px 18px; background:rgba(0,0,0,.7);
+  border:1px solid rgba(255,255,255,.12); border-radius:4px; font:400 16px/1 var(--mono); color:#cfd8dc;
+  opacity:0; transition:opacity .4s ease; pointer-events:none}
+.pl.s4 .plsliders{opacity:1}
+.pl.s5 .plsliders{opacity:0}
+.plsliders label{display:grid; grid-template-columns:84px 200px; align-items:center; gap:12px}
+.plsliders input{accent-color:var(--accent); width:200px}
+
+.pl h2 .sub{display:inline-block; margin-left:18px; font-family:var(--body); font-weight:400; font-size:18px; letter-spacing:0; color:var(--mut); vertical-align:middle}
+/* MaCE: one view, no builds */
+#mc-cv{height:620px !important}
+.pl[data-sim="mace1"] .plview{height:620px; opacity:1}
+.mcsum{display:none}
+.plcap.two{height:88px}
+.plcap.two > div{line-height:44px}
+
+/* two ideas side by side with a plus between them */
+.combo{flex:1; display:flex; align-items:center; justify-content:center; gap:56px; padding-bottom:60px}
+.idea{flex:1; text-align:center}
+.idea .what{margin:0 0 16px; font-family:var(--display); font-weight:600; font-size:68px; line-height:1.05; letter-spacing:-.02em; color:#fff}
+.idea .from{margin:0; font-size:34px; color:var(--accent)}
+.plus{font-family:var(--display); font-weight:600; font-size:96px; color:var(--mut)}
+
+/* Field Life, the short build: the canvas for the picture, a video laid exactly over it for the run */
+#fl-cv{height:620px !important; background:transparent !important; box-shadow:none !important}
+.pl[data-sim="flb"] .plview{height:620px}
+#fl-vid{position:absolute; left:0; top:0; width:1120px; height:620px; border-radius:4px; opacity:0; transition:opacity .9s ease; background:#000}
+#fl-vid.on{opacity:1}
+div#fl-vid{display:grid; place-items:center; border:2px dashed rgba(255,255,255,.28); box-sizing:border-box; background:rgba(4,8,11,.92); font:400 20px/1.4 var(--mono); color:var(--mut); text-align:center}
+
+/* a content slide: heading on top, body under it */
+.page{padding:70px 90px}
+.page.on{display:flex; flex-direction:column}
+.page h2{margin:0 0 44px; font-family:var(--display); font-weight:600; font-size:64px; letter-spacing:-.02em; color:#fff}
+.quote{margin:10px 0 64px; padding-left:34px; border-left:5px solid var(--accent)}
+.quote p{margin:0 0 18px; font-size:46px; line-height:1.28; color:#fff}
+.quote cite{font-style:normal; font-size:26px; color:var(--mut)}
+.pts{margin:0; padding:0; list-style:none; display:grid; gap:24px}
+.pts li{position:relative; padding-left:40px; font-size:40px; line-height:1.3; color:var(--fg)}
+.pts li::before{content:""; position:absolute; left:0; top:.52em; width:14px; height:14px; border-radius:50%; background:var(--accent)}
+.cols{display:grid; grid-template-columns:repeat(3, 1fr); gap:36px}
+.card{display:flex; flex-direction:column; gap:18px}
+.ph{aspect-ratio:1/1; border:2px dashed rgba(255,255,255,.28); border-radius:6px; display:grid; place-items:center;
+  font:400 20px/1.3 var(--mono); color:var(--mut); text-align:center; padding:20px}
+.cardvid{width:100%; aspect-ratio:1/1; display:block; background:#000; border-radius:6px; box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+.card .credit{font-size:16px; color:rgba(143,160,166,.7); white-space:nowrap; margin-left:8px}
+.card h3{margin:0; font-family:var(--display); font-weight:600; font-size:34px; letter-spacing:-.01em; color:#fff}
+.card p{margin:0; font-size:24px; line-height:1.35; color:var(--mut)}
+.two{display:grid; grid-template-columns:1fr 1fr; gap:56px}
+.ph.wide{aspect-ratio:16/9}
+.card .tag{font:500 20px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--accent)}
+.card .src{font-size:20px; line-height:1.4; color:var(--mut)}
+.vidrow{display:flex; gap:64px; align-items:center; flex:1; min-height:0}
+.vid{height:650px; aspect-ratio:1280/1400; background:#000; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.vidph{height:650px; aspect-ratio:1280/1400; box-sizing:border-box}
+.vidtext{display:flex; flex-direction:column; gap:34px}
+.vidtext .big{margin:0; font-family:var(--display); font-weight:600; font-size:54px; line-height:1.12; letter-spacing:-.015em; color:#fff}
+.vidtext .big.dim{color:var(--accent)}
+.vidtext .src{margin:18px 0 0; font-size:20px; line-height:1.5; color:var(--mut)}
+.foot{margin:auto 0 0; padding-top:30px; font-size:32px; line-height:1.35; color:var(--fg)}
+.split{display:flex; gap:56px; flex:1; min-height:0; align-items:stretch}
+.splittext{flex:1; display:flex; flex-direction:column; min-width:0}
+.sq{width:600px; height:600px; aspect-ratio:auto; flex:none; align-self:center; box-sizing:border-box}
+video.sq{background:#000; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+/* heading, one big square video in the middle, one line under it */
+.stack{padding:44px 60px 34px}
+.stack.on{align-items:center}
+.stack h2{margin:0 0 20px; font-size:40px; text-align:center}
+.sqbig{width:660px; height:660px; flex:none; background:#000; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.under{margin:16px 0 0; font-size:26px; line-height:1.3; color:var(--fg); text-align:center}
+.def{margin:-14px 0 54px; font-size:30px; line-height:1.35; color:var(--mut)}
+.foot.small{font-size:28px}
+.credit2{display:block; margin-top:8px; font-size:20px; color:var(--mut)}
+.foot q{font-style:italic; color:var(--accent)}
+
 #nav{position:fixed; right:16px; bottom:12px; display:flex; gap:8px; align-items:center;
   font:400 12px/1 var(--mono); color:var(--mut); z-index:2; opacity:0; transition:opacity .2s}
 #nav:hover, #nav:focus-within{opacity:.9}
@@ -50,6 +154,125 @@ body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); o
   </div>
 </section>
 
+<section class="slide" id="s-grid">
+  <h2 class="gridtitle">The system I will show you today</h2>
+  <video class="gridvid" autoplay loop muted playsinline src="leuven-media/fieldlife-grid.mp4"></video>
+</section>
+
+<section class="slide page">
+  <h2>Artificial Life</h2>
+  <blockquote class="quote">
+    <p>&ldquo;&hellip; locating life-as-we-know-it within the larger picture of life-as-it-could-be.&rdquo;</p>
+    <cite>Christopher Langton, 1989</cite>
+  </blockquote>
+  <ul class="pts">
+    <li>Many simple parts</li>
+    <li>A local rule for how they interact</li>
+    <li>Run it, and see what emerges</li>
+  </ul>
+  <aside class="notes">
+    The full sentence, from Langton's essay "Artificial Life" (1989):
+    "By extending the empirical foundation upon which biology is based beyond the carbon-chain life that has evolved on Earth, Artificial Life can contribute to theoretical biology by locating life-as-we-know-it within the larger picture of life-as-it-could-be."
+  </aside>
+</section>
+
+<section class="slide page">
+  <h2>Simple rules, lifelike results</h2>
+  <div class="cols">
+    <div class="card"><video class="cardvid" autoplay loop muted playsinline src="leuven-media/gol.mp4"></video><h3>Game of Life</h3><p>Cells on a grid, on or off</p></div>
+    <div class="card"><video class="cardvid" autoplay loop muted playsinline><source src="leuven-media/lenia-orbium.mp4" type="video/mp4"><source src="https://developmentalsystems.org/sensorimotor-lenia/public/orbiumSolo.mp4" type="video/mp4"></video><h3>Lenia</h3><p>The same idea, made smooth <span class="credit">clip: Hamon et al. 2022</span></p></div>
+    <div class="card"><video class="cardvid" autoplay loop muted playsinline src="leuven-media/particle-life.mp4"></video><h3>Particle Life</h3><p>Coloured particles that attract and repel</p></div>
+  </div>
+  <p class="foot">Nobody designs the result. <q>I know it when I see it.</q></p>
+</section>
+
+<section class="slide page">
+  <h2>Lenia: 100 random rules</h2>
+  <div class="vidrow">
+    <video class="vid" autoplay loop muted playsinline>
+      <source src="leuven-media/lenia-random.mp4" type="video/mp4">
+      <source src="https://developmentalsystems.org/sensorimotor-lenia/public/random.mp4" type="video/mp4">
+    </video>
+    <div class="vidtext">
+      <p class="big">Most die out<br>or fill the grid.</p>
+      <p class="big dim">3 to 5 hold together.<br>None moves.</p>
+      <p class="src">Video: Hamon, Etcheverry, Chan, Moulin-Frier &amp; Oudeyer,<br><i>Learning Sensorimotor Agency in Cellular Automata</i> (2022)<br>developmentalsystems.org/sensorimotor-lenia</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide page stack">
+  <h2>Inductive biases make interesting worlds more efficient to sample</h2>
+  <video class="sqbig" autoplay loop muted playsinline src="leuven-media/mace-mc-grid.mp4"></video>
+  <p class="under">Lenia with mass conservation added: about 83 of 100 random rules give moving bodies
+    <span class="credit2">Papadopoulos &amp; Guichard 2025 &middot; also Plantec et al. 2023</span></p>
+</section>
+
+<section class="slide page">
+  <h2>My system combines two ideas</h2>
+  <div class="combo">
+    <div class="idea"><p class="what">Push and pull</p><p class="from">from Particle Life</p></div>
+    <div class="plus">+</div>
+    <div class="idea"><p class="what">Mass conservation</p><p class="from">from MaCE</p></div>
+  </div>
+</section>
+
+<section class="slide pl" data-steps="16" data-sim="pl">
+  <h2>A quick introduction to Particle Life</h2>
+  <div class="plview">
+    <canvas id="pl-cv"></canvas>
+    <div class="plsliders">
+      <label>min r <input id="pl-rmin" type="range" min="0" max="1" step="0.001" tabindex="-1"></label>
+      <label>max r <input id="pl-rmax" type="range" min="0" max="1" step="0.001" tabindex="-1"></label>
+    </div>
+    <div class="plmat" id="pl-mat"></div>
+  </div>
+  <div class="plcap" id="pl-cap">
+    <div data-at="1">A 2D space</div>
+    <div data-at="2">Particles</div>
+    <div data-at="3">of several colours</div>
+    <div data-at="4">a min and max radius of influence</div>
+    <div data-at="5">within the min radius, every particle repels</div>
+    <div data-at="6">an attraction or repulsion towards every colour</div>
+    <div data-at="7">one number for every pair of colours: the matrix</div>
+    <div data-at="8">the matrix reparametrises the simulation</div>
+    <div data-at="9">each particle also has a velocity</div>
+    <div data-at="10">forces push the velocity on every update</div>
+    <div data-at="11" class="big">More particles</div>
+    <div data-at="12">the matrix behind it</div>
+    <div data-at="13">another matrix</div>
+    <div data-at="14">and another</div>
+    <div data-at="15" class="big">More colours, more particles</div>
+  </div>
+</section>
+
+<section class="slide pl" data-sim="mace1">
+  <h2>MaCE <span class="sub">mass-conserving cellular automata &middot; Papadopoulos &amp; Guichard (2025)</span></h2>
+  <div class="plview">
+    <canvas id="mc-cv"></canvas>
+    <div class="mcsum" id="mc-sum"></div>
+  </div>
+  <div class="plcap two" id="mc-cap">
+    <div class="cur" data-at="5">Every cell hands out all of its mass to its nine neighbours, more to where it is wanted.<br>Nothing is created, nothing is lost.</div>
+  </div>
+</section>
+
+<section class="slide pl" data-steps="7" data-sim="flb">
+  <h2>How Field Life combines these ideas</h2>
+  <div class="plview">
+    <canvas id="fl-cv"></canvas>
+    <video id="fl-vid" muted playsinline loop preload="auto" src="leuven-media/fieldlife-run.mp4"></video>
+  </div>
+  <div class="plcap" id="flb-cap">
+    <div data-at="1">A grid</div>
+    <div data-at="2">one layer for every colour</div>
+    <div data-at="3">each cell holds some amount of every colour</div>
+    <div data-at="4">seen from above, the layers blend</div>
+    <div data-at="5">each colour has a kernel: it measures how much is nearby</div>
+    <div data-at="6">the matrix says where each colour wants to go, and MaCE moves it</div>
+  </div>
+</section>
+
 </div></div>
 
 <div id="frame"></div>
@@ -60,18 +283,651 @@ body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); o
 const $ = id => document.getElementById(id);
 const slides = [...document.querySelectorAll(".slide")];
 let cur = -1, step = 0;
+// While the deck is being built in the preview, it always opens on the slide that was just changed.
+// Opened from disk, from a local server or from izhv.eu it is a normal deck: it starts at slide 1 and a
+// refresh comes back to where you were. Set FOCUS to 0 to switch this off everywhere.
+const FOCUS = 10;
+const building = FOCUS > 0 && location.protocol !== "file:" && !/(^|\.)izhv\.eu$|^localhost$|^127\.|^192\.168\.|^10\./.test(location.hostname);
 // A slide with data-steps="n" builds in n stages: each press adds class s1, s2, ...
-function setStep(k){ const sl = slides[cur]; for(let j = 1; j < 16; j++) sl.classList.toggle("s" + j, j <= k); step = k;
-  $("frame").textContent = `${cur + 1}` + (step > 0 ? `.${step}` : ""); }
+// Everything random in the talk comes from here, so every run shows the same thing.
+const SEED = 7;
+function mulberry32(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
+// A slide with data-sim="name" is driven by SIMS[name]: enter and leave, step(n) on every press, frame(now) while shown.
+const SIMS = {};
+/* ------------------------------------------------------------ particle life (from talk.html, unchanged) */
+SIMS.pl = (() => {
+  // The world is AR wide and 1 tall, and wraps on both axes; it fills the canvas at zoom 1.
+  const cv = $("pl-cv"), W = 1120, H = 700, AR = W/H, XO = (AR - 1)/2, d = Math.min(2, devicePixelRatio || 1);
+  cv.width = W*d; cv.height = H*d; const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+  const COL = ["rgb(255,70,70)", "rgb(70,230,110)", "rgb(80,150,255)", "rgb(255,215,60)", "rgb(60,225,225)", "rgb(220,110,255)"], GREY = "rgb(220,226,230)";
+  // M[a][b]: how a feels about b. Picked by searching random 3x3 matrices in this exact physics,
+  // 610 particles, for many separate clumps that keep moving: no single giant, nothing frozen.
+  // With it the world settles into red rings and green-and-blue cells drifting about.
+  const M = [[0.8, -0.9, 0.2], [-0.8, 0.3, 0.6], [-0.7, 0.1, 0.6]];
+  // the three the matrix step glides between
+  const MATS = [M, [[-0.5, 0.3, 0.9], [0.8, -0.4, -0.6], [0.2, 0.9, -0.8]], [[0.9, -0.8, 0.2], [0.3, 0.7, -0.9], [-0.6, 0.4, 0.6]]];
+  // What the running world sweeps through from 4.12 on. Each was tried in this physics,
+  // run on from the one before: drifting cells, then crescent gliders, then spinning
+  // three-colour pinwheels; then three more colours, the 6x6 grown from the last 3x3.
+  const RUN = [M, [[0.6, -0.7, 0.2], [-0.2, -0.3, 1], [0.8, 0.2, -0.5]], [[0, 1, -0.3], [-0.3, 0, 1], [1, -0.3, 0]],
+    [[0, 1, -0.3, -0.97, -0.11, 0.64], [-0.3, 0, 1, 0.93, -0.36, 0.62], [1, -0.3, 0, 0.26, 0.14, -0.75],
+     [-0.84, -0.45, 0.68, -0.54, 0.46, 0.13], [0.11, 0.24, 0.66, 0.34, -0.16, 0.37], [0.75, 0.4, -0.29, 0.79, 0.7, 0.09]]];
+  const R = 0.12, B = 0.3, F = 10, DT = 0.02, FH = 0.04, ADD = 600, ADD6 = 500;   // ADD: how many More particles brings in
+  // Ten particles laid out by hand around a red one, so the close-ups have
+  // a green and a blue inside its reach and everyone else outside it.
+  const LAYOUT = [[0.5, 0.5, 0], [0.585, 0.49, 1], [0.505, 0.585, 2],
+    [0.33, 0.36, 1], [0.66, 0.66, 0], [0.36, 0.7, 1], [0.7, 0.34, 2], [0.62, 0.8, 2], [0.24, 0.55, 0], [0.8, 0.52, 1]];
+  // where a step wants a particle other than its home: 7 brings a second red in,
+  // 8 slides the green inside red's min radius
+  const MOVES = { 7: { 1: [0.61, 0.46], 2: [0.47, 0.61], 4: [0.62, 0.62] }, 8: { 1: [0.5 + (0.585 - 0.5)*0.32, 0.5 + (0.49 - 0.5)*0.32] } };
+  const SHOWN = { 4: [0], 5: [0, 1, 2], 6: [0, 1, 2], 7: [0, 1, 2, 4], 8: [0, 1] };   // the rest dim
+  let P = [], k = 0, cam = { x: .5 + XO, y: .5, z: 1.4 }, want = { x: .5 + XO, y: .5, z: 1.4 }, Mv = M, matT0 = 0;
+  let Mrun = M, swFrom = M, swTo = M, swT0 = -1e9, add6T0 = 0, added6 = 0, rnd6 = mulberry32(SEED*103);
+  let rnd = mulberry32(SEED*101), colT0 = -1e9, running = false, ramp = 0, runT0 = 0, addT0 = 0, added = 0, rmin = B*R, rmax = R, t0 = 0, last = 0;
+  const reset = () => { P = LAYOUT.map(([x, y, c]) => ({ x: x + XO, y, c, vx: 0, vy: 0, tx: x + XO, ty: y })); };
+  const wrap = v => v - Math.round(v), wrapX = v => v - AR*Math.round(v/AR);
+  const toS = (x, y) => [W/2 + wrapX(x - cam.x)*H*cam.z, H/2 + wrap(y - cam.y)*H*cam.z];
+  const f = (r, a, b) => r >= 1 ? 0 : r < b ? r/b - 1 : a*(1 - Math.abs(2*r - 1 - b)/(1 - b));
+  // Neighbours come from a grid of cells one reach wide, so hundreds of particles stay cheap.
+  const GY = Math.floor(1/R), GX = Math.floor(AR/R);
+  function phys(){
+    const s = ramp, cells = new Map();
+    for(const p of P){ const key = (Math.floor(p.x/AR*GX) % GX) + GX*(Math.floor(p.y*GY) % GY);
+      (cells.get(key) || cells.set(key, []).get(key)).push(p); }
+    for(const p of P){
+      let ax = 0, ay = 0; const cx = Math.floor(p.x/AR*GX), cy = Math.floor(p.y*GY);
+      for(let oy = -1; oy <= 1; oy++) for(let ox = -1; ox <= 1; ox++){
+        const list = cells.get(((cx + ox + GX) % GX) + GX*((cy + oy + GY) % GY)); if(!list) continue;
+        for(const q of list){ if(p === q) continue;
+          const dx = wrapX(q.x - p.x), dy = wrap(q.y - p.y), r = Math.hypot(dx, dy);
+          if(r >= R || r === 0) continue;
+          const k_ = f(r/R, Mrun[p.c][q.c], B); ax += k_*dx/r; ay += k_*dy/r; } }
+      const fr = Math.pow(0.5, DT*s/FH);
+      p.vx = p.vx*fr + ax*R*F*DT*s; p.vy = p.vy*fr + ay*R*F*DT*s;
+    }
+    for(const p of P){ p.x = ((p.x + p.vx*DT*s) % AR + AR) % AR; p.y = ((p.y + p.vy*DT*s) % 1 + 1) % 1; }
+  }
+  function arrow(x0, y0, x1, y1, col, w){
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if(L < 3) return;
+    const ux = dx/L, uy = dy/L, h = Math.min(12 + w, L*0.5);
+    g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux*h*0.7, y1 - uy*h*0.7); g.stroke();
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux*h - uy*h*0.55, y1 - uy*h + ux*h*0.55);
+    g.lineTo(x1 - ux*h + uy*h*0.55, y1 - uy*h - ux*h*0.55); g.closePath(); g.fill();
+  }
+  // the matrix panel: coloured dots on the edges, signed values, blue positive, red negative
+  const mat = $("pl-mat");
+  function paintMat(Mx, row){
+    const n = Mx.length;
+    if(+mat.dataset.n !== n){                // (re)build for this many colours
+      mat.dataset.n = n; mat.innerHTML = "";
+      const sz = n > 3 ? 46 : 66;
+      mat.style.gridTemplateColumns = `repeat(${n + 1}, ${sz}px)`; mat.style.gridAutoRows = sz + "px";
+      mat.style.fontSize = n > 3 ? "15px" : "";
+      mat.appendChild(document.createElement("div"));
+      for(let c = 0; c < n; c++){ const h = document.createElement("div"); h.innerHTML = `<span class="dot" style="background:${COL[c]}"></span>`; mat.appendChild(h); }
+      for(let r = 0; r < n; r++){
+        const h = document.createElement("div"); h.innerHTML = `<span class="dot" style="background:${COL[r]}"></span>`; mat.appendChild(h);
+        for(let c = 0; c < n; c++){ const e = document.createElement("div"); e.dataset.rc = r + "," + c; mat.appendChild(e); }
+      }
+    }
+    for(const e of mat.querySelectorAll("[data-rc]")){
+      const [r, c] = e.dataset.rc.split(",").map(Number), v = Mx[r][c], a = Math.min(1, Math.abs(v))*0.85;
+      e.style.background = v >= 0 ? `rgba(70,130,255,${a})` : `rgba(255,70,70,${a})`;
+      e.style.fontSize = n > 3 ? "15px" : "";
+      e.textContent = (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+      e.classList.toggle("row", r === row);
+    }
+  }
+
+  function loopArrow(fx, fy, a){            // red's arrow towards its own colour, a loop above it
+    const w = 2 + 6*Math.abs(a), rr = 30, col = COL[0];
+    g.save(); g.translate(fx, fy); g.rotate(Math.PI/2);   // drawn on the left, turned to sit on top
+    const cx = -26 - rr;
+    g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.beginPath();
+    g.arc(cx, 0, rr, 0.75, 0.75 + 5.2, false); g.stroke();
+    const ea = 0.75 + 5.2, ex = cx + rr*Math.cos(ea), ey = rr*Math.sin(ea), tx = -Math.sin(ea), ty = Math.cos(ea), h = 13;
+    g.beginPath(); g.moveTo(ex + tx*h, ey + ty*h); g.lineTo(ex - ty*h*0.55, ey + tx*h*0.55); g.lineTo(ex + ty*h*0.55, ey - tx*h*0.55); g.closePath(); g.fill();
+    g.restore();
+    g.fillStyle = col; g.font = "600 20px 'IBM Plex Mono', monospace"; g.textAlign = "center";
+    g.fillText((a >= 0 ? "+" : "−") + Math.abs(a).toFixed(1), fx, fy - 26 - 2*rr - 12);
+  }
+
+  function draw(){
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    // grid: a line every 0.1 of the world, following the camera
+    g.strokeStyle = "rgba(255,255,255,.2)"; g.lineWidth = 1; g.beginPath();
+    const sp = 0.1*H*cam.z, ox = W/2 - ((cam.x % 0.1) + 0.1) % 0.1*H*cam.z, oy = H/2 - ((cam.y % 0.1) + 0.1) % 0.1*H*cam.z;
+    for(let x = ox % sp; x < W; x += sp){ g.moveTo(x, 0); g.lineTo(x, H); }
+    for(let y = oy % sp; y < H; y += sp){ g.moveTo(0, y); g.lineTo(W, y); }
+    g.stroke();
+    if(k < 2) return;
+    const focus = P[0], [fx, fy] = toS(focus.x, focus.y), z = cam.z;
+    // the reach of the red particle, min and max
+    if([4, 5, 6, 8, 9].includes(k)){
+      g.setLineDash([6, 7]); g.lineWidth = 2;
+      for(const [r, lab] of [[rmin, "min"], [rmax, "max"]]){
+        g.strokeStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.arc(fx, fy, r*H*z, 0, 6.2832); g.stroke();
+        g.fillStyle = "rgba(255,255,255,.8)"; g.font = "500 16px 'IBM Plex Mono', monospace"; g.textAlign = "center";
+        g.fillText(lab, fx, fy - r*H*z - 10);
+      }
+      g.setLineDash([]);
+    }
+    // 5, 6: what red feels about each colour, as arrows of different weight
+    if(k === 5 || k === 6){
+      for(const j of [1, 2]){
+        const q = P[j], [qx, qy] = toS(q.x, q.y), a = M[0][q.c];
+        const dx = qx - fx, dy = qy - fy, L = Math.hypot(dx, dy), ux = dx/L, uy = dy/L, len = 40 + 90*Math.abs(a);
+        // from red's centre, towards the other particle or straight away from it
+        const sg = Math.sign(a), tx = fx + ux*len*sg, ty = fy + uy*len*sg;
+        arrow(fx, fy, tx, ty, COL[q.c], 2 + 6*Math.abs(a));
+        g.fillStyle = COL[q.c]; g.font = "600 20px 'IBM Plex Mono', monospace"; g.textAlign = "center";
+        g.fillText((a > 0 ? "+" : "−") + Math.abs(a).toFixed(1), tx + ux*26*sg - uy*18, ty + uy*26*sg + ux*18 + 6);
+      }
+      loopArrow(fx, fy, M[0][0]);
+    }
+    // 7: a force on every particle from every other, weighted by the matrix as it changes
+    if(k === 7){
+      const ids = SHOWN[7];
+      for(const i of ids) for(const j of ids){ if(i === j) continue;
+        const p = P[i], q = P[j], [px, py] = toS(p.x, p.y), [qx, qy] = toS(q.x, q.y), m = Mv[p.c][q.c];
+        const dx = qx - px, dy = qy - py, L = Math.hypot(dx, dy), ux = dx/L, uy = dy/L;
+        // The force on this particle from that one, drawn from its centre along the line
+        // between them: towards the other for attraction, straight away from it for repulsion.
+        const sg = m >= 0 ? 1 : -1, len = 18 + 70*Math.abs(m), w = 1.5 + 5*Math.abs(m);
+        arrow(px, py, px + ux*len*sg, py + uy*len*sg, COL[p.c], w);
+      }
+    }
+    // 8: inside the min radius everyone repels, whatever the matrix says
+    if(k === 8){
+      const q = P[1], [qx, qy] = toS(q.x, q.y), dx = qx - fx, dy = qy - fy, L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L;
+      arrow(fx - ux*14, fy - uy*14, fx - ux*80, fy - uy*80, COL[0], 6);
+      arrow(qx + ux*14, qy + uy*14, qx + ux*80, qy + uy*80, COL[1], 6);
+      g.fillStyle = "#fff"; g.font = "600 20px 'IBM Plex Mono', monospace"; g.textAlign = "center";
+      g.fillText("repel", (fx + qx)/2 - uy*34, (fy + qy)/2 + ux*34 + 7);
+    }
+    // particles
+    const pr = (5 + 2.5*Math.sqrt(z))*Math.max(0.42, Math.sqrt(LAYOUT.length/P.length)), keep = SHOWN[k];
+    const tc = performance.now() - colT0;     // 3: the dots take their colour one after another, each with a pop
+    P.forEach((p, i) => {
+      const [x, y] = toS(p.x, p.y); if(x < -20 || y < -20 || x > W + 20 || y > H + 20) return;
+      g.globalAlpha = keep && !keep.includes(i) ? 0.3 : 1;
+      const u = (tc - i*70)/300, on = k > 3 || (k === 3 && (u >= 0 || i >= LAYOUT.length));
+      const pop = k === 3 && u > 0 && u < 1 ? 1 + 0.6*Math.sin(Math.PI*u) : 1;
+      g.fillStyle = on ? COL[p.c] : GREY; g.beginPath(); g.arc(x, y, pr*pop, 0, 6.2832); g.fill();
+    });
+    g.globalAlpha = 1;
+    // 9: a position and a velocity for each
+    if(k === 9){
+      for(const p of P){
+        const [x, y] = toS(p.x, p.y); if(x < 0 || y < 0 || x > W || y > H) continue;
+        arrow(x, y, x + p.vx*H*z*1.6, y + p.vy*H*z*1.6, "rgba(255,255,255,.85)", 2.5);
+      }
+      g.fillStyle = "#fff"; g.font = "600 22px 'IBM Plex Mono', monospace"; g.textAlign = "right";
+      g.fillText("x", fx - 16, fy + 26);
+      g.textAlign = "left"; const p = P[0];
+      g.fillText("v", fx + p.vx*H*z*1.6 + 10, fy + p.vy*H*z*1.6 - 6);
+    }
+  }
+  const V = (x, y, z) => ({ x: x + XO, y, z });
+  const views = [V(.5, .5, 1.4), V(.5, .5, 1.4), V(.52, .56, 1.4), V(.52, .56, 1.4), V(.5, .5, 2.6), V(.5, .5, 2.6),
+    V(.5, .5, 2.6), V(.545, .54, 2.7), V(.5, .5, 3.4), V(.5, .5, 2.0), V(.5, .5, 1), V(.5, .5, 1)];
+  return {
+    enter(){ reset(); k = 0; cam = { ...views[0] }; running = false; },
+    leave(){ running = false; },
+    step(n){
+      for(const c of $("pl-cap").children) c.classList.toggle("cur", +c.dataset.at === n);
+      // The slide shows repulsion right after the radii; inside, the steps keep their own numbers.
+      n = ({ 5: 8, 6: 5, 7: 6, 8: 7 })[n] ?? n;
+      const was = k; k = n; want = views[Math.min(n, views.length - 1)];
+      if(n <= 9){ running = false; if(was >= 10 || was === 0 && n > 0) reset(); P.length = LAYOUT.length; }
+      // each particle eases to its home, or to where this step wants it
+      P.slice(0, LAYOUT.length).forEach((p, i) => { const m = (MOVES[n] || {})[i] || LAYOUT[i]; p.tx = m[0] + XO; p.ty = m[1]; });
+      if(n === 9){ // a small velocity each, for the picture
+        const vs = [[0.06, -0.03], [-0.02, 0.05], [0.04, 0.04], [-0.05, 0.01], [0.02, -0.06], [0.05, 0.02], [-0.04, -0.03], [0.0, 0.05], [0.05, -0.02], [-0.03, -0.04]];
+        P.forEach((p, i) => { p.vx = vs[i][0]*0.4; p.vy = vs[i][1]*0.4; });
+      }
+      if(n < 9) for(const p of P){ p.vx = 0; p.vy = 0; }
+      if(n === 10 && was < 10){ running = true; ramp = 0; runT0 = performance.now(); P.length = LAYOUT.length; for(const p of P){ p.x = p.tx; p.y = p.ty; } }
+      if(n === 10 && was === 11) P.length = LAYOUT.length;
+      if(n === 11 && was < 11){ running = true; addT0 = performance.now(); added = 0; rnd = mulberry32(SEED*101); }
+      if(n === 3 && was < 3) colT0 = performance.now();
+      if(n === 4) t0 = performance.now();
+      if(n === 7) matT0 = performance.now();
+      Mv = M;
+      // 12 on: the running world's matrix, swept to the next on every press
+      const target = n <= 12 ? RUN[0] : RUN[Math.min(n - 12, 3)];
+      if(target !== swTo){
+        const N_ = target.length;               // pad the old one out with the new entries
+        swFrom = target.map((r, a) => r.map((v, b) => a < Mrun.length && b < Mrun.length ? Mrun[a][b] : v));
+        swTo = target; swT0 = performance.now();
+      }
+      if(n === 15 && was < 15){ add6T0 = performance.now(); added6 = 0; rnd6 = mulberry32(SEED*103); }
+      if(n < 15 && was >= 15){ P = P.filter(p => p.c < 3); }
+      if(n < 11){ Mrun = M; swFrom = swTo = M; }
+      paintMat(n >= 12 ? Mrun : M, n === 6 ? 0 : -1);
+      rmin = B*R; rmax = R;
+    },
+    frame(now){
+      // the camera eases toward where this step wants it
+      const e = 0.06; cam.x += (want.x - cam.x)*e; cam.y += (want.y - cam.y)*e; cam.z += (want.z - cam.z)*e;
+      if(k === 4){ // the two sliders move one after the other, a little up and down
+        const t = ((now - t0)/1000) % 6, u = t < 3 ? Math.sin(t/3*Math.PI*2) : 0, v = t >= 3 ? Math.sin((t - 3)/3*Math.PI*2) : 0;
+        rmin = B*R*(1 + 0.45*u); rmax = R*(1 + 0.22*v);
+        $("pl-rmin").value = rmin/(R*1.3); $("pl-rmax").value = rmax/(R*1.3);
+      }
+      if(k === 7){ // half a second on the matrix, then a 1 s glide to the second and a 1 s glide to the third, which stays
+        const t = (now - matT0)/1000, sm = x => x*x*(3 - 2*x);
+        const [A, Bm, u] = t < 1.5 ? [MATS[0], MATS[1], sm(Math.max(0, t - 0.5))] : [MATS[1], MATS[2], sm(Math.min(1, t - 1.5))];
+        Mv = A.map((r, a) => r.map((v, b) => v + (Bm[a][b] - v)*u));
+        paintMat(Mv, -1);
+      }
+      if(now - swT0 < 1100 || Mrun !== swTo){ // the sweep between running matrices, 1 s
+        const u = Math.min(1, (now - swT0)/1000), e_ = u*u*(3 - 2*u);
+        Mrun = u >= 1 ? swTo : swFrom.map((r, a) => r.map((v, b) => v + (swTo[a][b] - v)*e_));
+        if(k >= 12) paintMat(Mrun, -1);
+      }
+      if(k >= 15 && running){              // three more colours, five hundred more particles over 2 s
+        const w6 = Math.min(ADD6, Math.floor((now - add6T0)/2000*ADD6));
+        while(added6 < w6){ P.push({ x: rnd6()*AR, y: rnd6(), c: 3 + Math.floor(rnd6()*3), vx: 0, vy: 0 }); added6++; }
+      }
+      if(!running) for(const p of P){ if(p.tx === undefined) continue; p.x += (p.tx - p.x)*0.08; p.y += (p.ty - p.y)*0.08; }
+      if(running){
+        if(k === 10) ramp = Math.min(1, (now - runT0)/3500);
+        if(k >= 11){
+          ramp = 1;
+          const want_ = Math.min(ADD, Math.floor((now - addT0)/2500*ADD));
+          while(added < want_){ P.push({ x: rnd()*AR, y: rnd(), c: Math.floor(rnd()*3), vx: 0, vy: 0 }); added++; }
+        }
+        if(now - last > 15){ last = now; phys(); }
+      }
+      draw();
+    }
+  };
+})();
+/* ------------------------------------------------------------------ MaCE (from talk.html, unchanged) */
+SIMS.mace = (() => {
+  const cv = $("mc-cv"), W = 1120, H = 620, d = Math.min(2, devicePixelRatio || 1);
+  cv.width = W*d; cv.height = H*d; const g = cv.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+  const NX = 64, NY = 40, NN = NX*NY, FX = 32, FY = 20;     // FX, FY: the cell we look at closely
+  let rho, rho0, A = new Float64Array(NN), E = new Float64Array(NN), S = new Float64Array(NN), tmp = new Float64Array(NN);
+  let kFade = 0, gridA = 1, k = 0, cam = { x: FX + .5, y: FY + .5, cs: 110 }, want = { ...cam }, beta = 2, last = 0, bT0 = 0;
+  const id = (x, y) => ((y % NY + NY) % NY)*NX + ((x % NX + NX) % NX);
+  // the starting mass: a few soft blobs over a low floor, from the talk's seed
+  function seedMass(){
+    const r = mulberry32(SEED*211); rho = new Float64Array(NN);
+    const blobs = [...Array(26)].map(() => [r()*NX, r()*NY, 1.2 + r()*2.5, 0.4 + r()*0.8]);
+    for(let y = 0; y < NY; y++) for(let x = 0; x < NX; x++){
+      let v = 0.05; for(const [bx, by, s, a] of blobs){ let dx = x - bx, dy = y - by; dx -= NX*Math.round(dx/NX); dy -= NY*Math.round(dy/NY); v += a*Math.exp(-(dx*dx + dy*dy)/(2*s*s)); }
+      rho[id(x, y)] = Math.min(1.3, v*(0.45 + 0.9*r())); }   // each cell its own amount
+    rho0 = Float64Array.from(rho);
+  }
+  // a fixed score for steps 3-7: smooth hills and valleys, rounded to one decimal so the numbers read
+  function fixedA(){
+    for(let y = 0; y < NY; y++) for(let x = 0; x < NX; x++)
+      A[id(x, y)] = Math.round(10*(Math.sin(x*0.45 + 0.7)*Math.cos(y*0.38 - 0.4) + 0.35*Math.sin((x + y)*0.22)))/10;
+  }
+  // A = how much mass is nearby (a blur of the mass) plus a slowly drifting wave, so clumps keep moving
+  const KG = (() => { const w = []; let t = 0; for(let i = -7; i <= 7; i++){ w.push(Math.exp(-i*i/12.5)); t += w[w.length - 1]; } return w.map(v => v/t); })();
+  let tA = 0;
+  function blurA(){
+    tA++;
+    for(let y = 0; y < NY; y++) for(let x = 0; x < NX; x++){ let v = 0; for(let i = -7; i <= 7; i++) v += KG[i + 7]*rho[id(x + i, y)]; tmp[id(x, y)] = v; }
+    for(let y = 0; y < NY; y++) for(let x = 0; x < NX; x++){ let v = 0; for(let i = -7; i <= 7; i++) v += KG[i + 7]*tmp[id(x, y + i)];
+      const w = Math.sin(2*Math.PI*(x/32 + tA*0.006))*Math.cos(2*Math.PI*(y/20 - tA*0.004)) + Math.sin(2*Math.PI*((x - y)/45 + tA*0.005));
+      A[id(x, y)] = 4*v + 1.5*w; }
+  }
+
+  // MaCE: every cell splits its mass over its 3x3 by e^(beta A), normalised at the sender
+  function mace(b){
+    for(let i = 0; i < NN; i++) E[i] = Math.exp(Math.max(-20, Math.min(20, b*A[i])));
+    for(let y = 0; y < NY; y++) for(let x = 0; x < NX; x++){
+      let Z = 0; for(let oy = -1; oy <= 1; oy++) for(let ox = -1; ox <= 1; ox++) Z += E[id(x + ox, y + oy)];
+      S[id(x, y)] = rho[id(x, y)]/Z; }
+    const out = new Float64Array(NN);
+    for(let y = 0; y < NY; y++) for(let x = 0; x < NX; x++){
+      let s_ = 0; for(let oy = -1; oy <= 1; oy++) for(let ox = -1; ox <= 1; ox++) s_ += S[id(x + ox, y + oy)];
+      out[id(x, y)] = E[id(x, y)]*s_; }
+    rho = out;
+  }
+  const total = () => { let t = 0; for(let i = 0; i < NN; i++) t += rho[i]; return t; };
+  function arrow(x0, y0, x1, y1, col, w){
+    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if(L < 3) return;
+    const ux = dx/L, uy = dy/L, h = Math.min(10 + w, L*0.5);
+    g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.lineCap = "round";
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 - ux*h*0.7, y1 - uy*h*0.7); g.stroke();
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - ux*h - uy*h*0.55, y1 - uy*h + ux*h*0.55);
+    g.lineTo(x1 - ux*h + uy*h*0.55, y1 - uy*h - ux*h*0.55); g.closePath(); g.fill();
+  }
+  // a number in a cell: big, centred, white, lifted off the cells by a shadow rather than a plate
+  function bigLabel(t, x, y){
+    g.save(); g.font = `700 ${Math.round(cam.cs*0.25)}px 'IBM Plex Mono', monospace`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.shadowColor = "rgba(0,0,0,.95)"; g.shadowBlur = 10; g.lineWidth = 5; g.strokeStyle = "rgba(0,0,0,.55)"; g.strokeText(t, x, y);
+    g.fillStyle = "#fff"; g.fillText(t, x, y); g.restore();
+  }
+  function draw(){
+    g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+    const cs = cam.cs, x0 = cam.x - W/2/cs, y0 = cam.y - H/2/cs;
+    const sx = x => (x - x0)*cs, sy = y => (y - y0)*cs;
+    // mass, as white
+    if(k >= 2){
+      for(let y = Math.floor(y0); y < y0 + H/cs + 1; y++) for(let x = Math.floor(x0); x < x0 + W/cs + 1; x++){
+        // close up: a square per cell, its area the mass; far out: the cell filled, brighter for more
+        const v = rho[id(x, y)];
+        if(k >= 2){ // mass as the cell's colour, dark to bright
+          const t = Math.min(1, v/1.3), m = cs > 30 ? cs*(0.015 + 0.055*gridA) : 0;   // close up, a square inset in its cell; the gap closes from 5.3
+          g.fillStyle = `rgb(${Math.round(16 + 226*t)},${Math.round(18 + 226*t)},${Math.round(24 + 224*t)})`;
+          g.fillRect(sx(x) + m, sy(y) + m, cs + 0.5 - 2*m, cs + 0.5 - 2*m); }
+        else if(cs > 30){ const side = cs*0.44*Math.min(1, Math.sqrt(v/1.2)); g.fillStyle = "rgba(235,240,245,.92)";
+          g.fillRect(sx(x) + (cs - side)/2, sy(y) + (cs - side)/2 + cs*0.04, side, side); }
+        else { g.fillStyle = `rgba(235,240,245,${Math.min(1, v*0.85)})`; g.fillRect(sx(x), sy(y), cs + 0.5, cs + 0.5); }
+      }
+    }
+    // grid lines, while cells are big enough to see
+    if(cs > 7){
+      g.strokeStyle = `rgba(255,255,255,${Math.min(0.28, (cs - 7)/60)*gridA})`; g.lineWidth = 1; g.beginPath();
+      for(let x = Math.floor(x0); x < x0 + W/cs + 1; x++){ g.moveTo(sx(x), 0); g.lineTo(sx(x), H); }
+      for(let y = Math.floor(y0); y < y0 + H/cs + 1; y++){ g.moveTo(0, sy(y)); g.lineTo(W, sy(y)); }
+      g.stroke();
+    }
+    // 5-7: the kernel is the subject, so everything outside its 3x3 steps back
+    kFade += ((k >= 5 && k <= 7 ? 1 : 0) - kFade)*0.08;
+    if(kFade > 0.01){
+      const L_ = sx(FX - 1), T_ = sy(FY - 1), S_ = 3*cs;
+      g.fillStyle = `rgba(0,0,0,${0.72*kFade})`;
+      g.fillRect(0, 0, W, T_); g.fillRect(0, T_ + S_, W, H - T_ - S_); g.fillRect(0, T_, L_, S_); g.fillRect(L_ + S_, T_, W - L_ - S_, S_);
+    }
+    // the score A, written in each cell while close
+    if(k >= 3 && k <= 7 && cs > 60){
+      g.font = `500 ${Math.round(cs*0.17)}px 'IBM Plex Mono', monospace`; g.textAlign = "left"; g.textBaseline = "top";
+      for(let y = Math.floor(y0); y < y0 + H/cs + 1; y++) for(let x = Math.floor(x0); x < x0 + W/cs + 1; x++){
+        if(k >= 5 && (Math.abs(x - FX) > 1 || Math.abs(y - FY) > 1)) continue;   // kernel up: only its nine keep their labels
+        const a = A[id(x, y)], txt = (k === 3 ? "Δ " : "A ") + (a >= 0 ? "+" : "−") + Math.abs(a).toFixed(1), tw = g.measureText(txt).width;
+        g.fillStyle = "rgba(0,0,0,.72)"; g.fillRect(sx(x) + 3, sy(y) + 3, tw + 7, cs*0.17 + 7);
+        g.fillStyle = a >= 0 ? "rgb(120,170,255)" : "rgb(255,120,120)";
+        g.fillText(txt, sx(x) + 6, sy(y) + 6);
+      }
+    }
+    // one cell's split: an arrow to each of the nine, as wide as its share
+    if(k === 5 || k === 6){
+      const cx = sx(FX + .5), cy = sy(FY + .5); let Z = 0; const e = [];
+      for(let oy = -1; oy <= 1; oy++) for(let ox = -1; ox <= 1; ox++){ const v = Math.exp(beta*A[id(FX + ox, FY + oy)]); e.push([ox, oy, v]); Z += v; }
+      g.strokeStyle = "rgb(167,139,250)"; g.lineWidth = 6; g.strokeRect(sx(FX - 1), sy(FY - 1), 3*cs, 3*cs);
+      for(const [ox, oy, v] of e){
+        const p = v/Z, tx = cx + ox*cs, ty = cy + oy*cs;
+        if(ox || oy) arrow(cx + ox*cs*0.18, cy + oy*cs*0.18, tx - ox*cs*0.22, ty - oy*cs*0.22, "rgb(167,139,250)", 1 + 16*p);
+        else { g.strokeStyle = "rgb(167,139,250)"; g.lineWidth = 1 + 16*p; g.beginPath(); g.arc(cx, cy, cs*0.16, 0, 6.2832); g.stroke(); }
+        bigLabel(Math.round(p*100) + "%", tx, ty + (ox || oy ? 0 : cs*0.3));
+      }
+      if(k === 6){
+        g.fillStyle = "rgba(0,0,0,.78)"; g.fillRect(20, 20, 150, 46);
+        g.fillStyle = "#fff"; g.font = "600 24px 'IBM Plex Mono', monospace"; g.textAlign = "left"; g.textBaseline = "middle";
+        g.fillText("β = " + beta.toFixed(1), 34, 43);
+      }
+    }
+    // 7: the other way round: what one cell receives, an arrow in from each of its nine, as thick as the amount
+    if(k === 7){
+      const tx = sx(FX + .5), ty = sy(FY + .5), ins = []; let sum = 0, mx = 0;
+      for(let i = 0; i < NN; i++) E[i] = Math.exp(beta*A[i]);
+      for(let oy = -1; oy <= 1; oy++) for(let ox = -1; ox <= 1; ox++){
+        const ix = FX + ox, iy = FY + oy; let Z = 0;
+        for(let qy = -1; qy <= 1; qy++) for(let qx = -1; qx <= 1; qx++) Z += E[id(ix + qx, iy + qy)];
+        const c = rho[id(ix, iy)]*E[id(FX, FY)]/Z; ins.push([ox, oy, c]); sum += c; mx = Math.max(mx, c); }
+      g.strokeStyle = "rgb(167,139,250)"; g.lineWidth = 6; g.strokeRect(sx(FX - 1), sy(FY - 1), 3*cs, 3*cs);
+      g.lineWidth = 4; g.strokeRect(sx(FX) + 3, sy(FY) + 3, cs - 6, cs - 6);
+      for(const [ox, oy, c] of ins){
+        const fx_ = tx + ox*cs, fy_ = ty + oy*cs, w = 1 + 12*c/mx;
+        if(ox || oy) arrow(fx_ - ox*cs*0.2, fy_ - oy*cs*0.2, tx + ox*cs*0.24, ty + oy*cs*0.24, "rgb(167,139,250)", w);
+        bigLabel("+" + c.toFixed(2), fx_, fy_ + (ox || oy ? 0 : cs*0.3));
+      }
+      bigLabel("new value " + sum.toFixed(2), tx, ty - cs*1.75);
+    }
+    if(k >= 9) $("mc-sum").textContent = "total mass " + total().toFixed(3);
+  }
+  const views = [ { x: FX + .5, y: FY + .5, cs: 110 }, null, null, null, null, null, null, null, { x: FX + .5, y: FY + .5, cs: 36 }, { x: FX + .5, y: FY + .5, cs: 36 }, { x: NX/2, y: NY/2, cs: W/NX } ];
+  return {
+    enter(){ seedMass(); fixedA(); k = 0; beta = 2; cam = { ...views[0] }; want = { ...views[0] }; },
+    step(n){
+      for(const c of $("mc-cap").children) c.classList.toggle("cur", +c.dataset.at === n);
+      const was = k; k = n;
+      want = views[n] || views[0];
+      if(n <= 6){ rho = Float64Array.from(rho0); fixedA(); }
+      if(n === 7){ rho = Float64Array.from(rho0); fixedA(); }
+      if(n === 8 && was !== 9) { rho = Float64Array.from(rho0); fixedA(); }
+      if(n < 10 && was === 10){ rho = Float64Array.from(rho0); fixedA(); }
+      if(n === 6) bT0 = performance.now();
+      if(n !== 6) beta = 2;
+
+    },
+    frame(now){
+      gridA += ((k >= 3 ? 0.3 : 1) - gridA)*0.06;   // from 5.3 the grid fades back so the colours carry it
+      const e = k === 10 ? 0.025 : 0.07; cam.x += (want.x - cam.x)*e; cam.y += (want.y - cam.y)*e; cam.cs += (want.cs - cam.cs)*e;
+      if(k === 6) beta = 2 + 2*Math.sin((now - bT0)/1000*1.3 - Math.PI/2) + 0;   // 0 .. 4 and back
+      if(k === 6) beta = Math.max(0, beta);
+      // 6, 7: the fixed score, a few steps a second so the moves can be followed; 8: A from the mass, quick
+      const rate = k === 10 ? 30 : (k === 8 || k === 9) ? 4 : 0;
+      if(rate && now - last > 1000/rate - 2){ last = now;
+        if(k === 10){ blurA(); mace(0.5); } else mace(1.5); }
+      draw();
+    }
+  };
+})();
+// one simple slide: the close-up of a single cell splitting its mass over its 3x3 neighbourhood
+SIMS.mace1 = { enter(){ SIMS.mace.enter(); SIMS.mace.step(5); }, frame(now){ SIMS.mace.frame(now); } };
+/* ------------------------------------------------------------ Field Life, the short build
+   The picture is the one from talk.html (three slabs, one per channel, that stand apart or lie on top of each
+   other), with its drawing code unchanged. Only a few of its steps are used, there are no formulas, and the
+   running world at the end is a rendered video, so nothing heavy runs on the laptop.
+   Presses: 1 grid, 2 channels, 3 concentrations, 4 seen together, 5 a kernel, 6 run. */
+SIMS.flb = (() => {
+  const cv = $("fl-cv"), W = 1120, H = 620, d = Math.min(2, devicePixelRatio || 1);
+  cv.width = W*d; cv.height = H*d; const g = cv.getContext("2d");
+  const WX = 40, WY = 22, NN = WX*WY, C = 3, CH = [0, 2, 4];   // the window, in cells; the three colours used
+  const WORLD = "fine brisk filling", UP = 4, KR = 7, EXPO = 2.2, CS = 28;   // the engine's cells are UP x finer, so its kernel reaches UP*KR
+  const POS = [90, 150, 255], NEG = [255, 90, 90];
+  let PAL = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], FL = null, win = null, cfg = null, kern = null, prof = null, bells = [];
+  let M = [[-0.35, -0.57, -0.69], [0.66, 0.51, 0.93], [0.21, 0.23, -0.1]];
+  const target = [0, 1, 2].map(() => new Float32Array(NN)), rho = [0, 1, 2].map(() => new Float32Array(NN));
+  const U = [0, 1, 2].map(() => new Float32Array(NN)), A0 = new Float32Array(NN), AF = new Float32Array(NN), NB = new Float32Array(NN);
+  // three solid circles with a soft rim: a Venn diagram, one circle per channel
+  const R0 = 5.6, OFF = R0*0.6, AMP = 0.4;
+  const centre = c => { const a = -Math.PI/2 + c*2*Math.PI/3; return [WX/2 + OFF*Math.cos(a), WY/2 + OFF*Math.sin(a)]; };
+  for(let c = 0; c < C; c++){ const [ox, oy] = centre(c);
+    for(let y = 0; y < WY; y++) for(let x = 0; x < WX; x++){
+      const q = Math.hypot(x + .5 - ox, y + .5 - oy); target[c][y*WX + x] = AMP*Math.max(0, Math.min(1, (R0 - q)/1.5)); } }
+  const css = (c, m = 1) => `rgb(${c.map(v => Math.round(v*255*m)).join(",")})`;
+  // The engine's radial kernel, sampled on our coarse grid: a sum of bells in r/R, each cell averaged over
+  // a 3x3 sub-grid, faded to zero at the rim, shifted to sum to zero and scaled to unit L1 -- as the engine
+  // bakes it, but without widening the narrow bell, which the engine only does for stencils too small to hold it.
+  function bakeExact(k, R){
+    const n = 2*R + 1, out = new Float32Array(n*n), tap = new Float32Array(n*n); let sG = 0, sW = 0;
+    for(let y = -R; y <= R; y++) for(let x = -R; x <= R; x++){
+      let acc = 0;
+      for(let sy = -1; sy <= 1; sy++) for(let sx = -1; sx <= 1; sx++){
+        const rr = Math.hypot(x + sx/3, y + sy/3)/R; if(rr > 1) continue;
+        for(const t of k.terms) acc += t.a*Math.exp(-(((rr - t.r)/t.w)**2)); }
+      const i = (y + R)*n + x + R, rr = Math.hypot(x, y)/R;
+      if(rr > 1) continue;
+      const f = Math.max(0, Math.min(1, (1 - rr)/Math.max(1e-3, k.feather))), w = f*f*(3 - 2*f);
+      out[i] = acc/9*w; tap[i] = w; sG += out[i]; sW += w; }
+    const c = sW > 1e-9 ? sG/sW : 0; let l1 = 0;
+    for(let i = 0; i < n*n; i++){ out[i] -= c*tap[i]; l1 += Math.abs(out[i]); }
+    for(let i = 0; i < n*n; i++) out[i] /= l1;
+    out.l1 = l1;   // what the bells were divided by, to draw them on the same scale
+    return out;
+  }
+  const KDEF = { feather: 0.1, terms: [{ a: 1, r: 0, w: 0.354 }, { a: -6.25, r: 0, w: 0.141 }] };
+  let KCUR = JSON.parse(JSON.stringify(KDEF));
+  function setKernel(K_){ const KH = 40; kern = CH.map(() => bakeExact(K_, KR)); const hi = bakeExact(K_, KH); prof = Array.from(hi.subarray(KH*(2*KH + 1), (KH + 1)*(2*KH + 1)));
+    // each bell on its own, same scale as the profile: what the profile is the sum of
+    bells = K_.terms.map(t => prof.map((_, i) => t.a*Math.exp(-(((Math.abs(i - KH)/KH - t.r)/t.w)**2))/hi.l1)); }
+  setKernel(KDEF);
+  const signed = v => { const t = Math.min(1, Math.abs(v)), s = v >= 0 ? POS : NEG; return [s[0]/255*t, s[1]/255*t, s[2]/255*t]; };
+  function content(k, l, i){
+    const m = rho[l][i];
+    if(k <= 2) return [0, 0, 0];
+    if(k === 8) return signed(U[l][i]*sU);
+    if(k === 9) return signed(M[0][l]*U[l][i]*sU);
+    if(k === 10) return l === 0 ? signed(A0[i]*sA) : [0, 0, 0];
+    if(k === 11) return l === 0 ? signed(AF[i]*sAF) : [0, 0, 0];
+    if(k === 10.5){ if(l !== 0) return [0, 0, 0]; const t = Math.min(1, NB[i]*sNB); return [t, t, t]; }   // crowding, colourless: all colours count
+    if(k === 5 || k === 6 || k === 7 || k >= 12){
+      // the engine's dominant blend, split between the slabs so that their sum is it
+      let ws = 0, tot = 0; for(let c = 0; c < C; c++){ const v = Math.max(0, rho[c][i]); ws += v*v; tot += v; }
+      if(ws < 1e-12) return [0, 0, 0];
+      const a = (1 - Math.exp(-tot*EXPO))*m*m/ws/ws, out = [0, 0, 0];
+      for(let c = 0; c < C; c++){ const v = Math.max(0, rho[c][i]); for(let j = 0; j < 3; j++) out[j] += v*v*PAL[c][j]*a; }
+      return out;
+    }
+    // additive: each colour saturates on its own, so the three just add
+    const t = 1 - Math.exp(-m*EXPO); return PAL[l].map(v => v*t);
+  }
+
+  const off = [0, 1, 2].map(() => { const c = document.createElement("canvas"); c.width = WX; c.height = WY; return c; });
+  const oc = off.map(c => c.getContext("2d")), imgs = oc.map(o => o.createImageData(WX, WY));
+  function bake(kFrom, kTo, mix){
+    for(let l = 0; l < C; l++){ const px = imgs[l].data;
+      for(let i = 0; i < NN; i++){ const a = content(kFrom, l, i), b = mix < 1 ? content(kTo, l, i) : a;
+        const p = mix >= 1 ? content(kTo, l, i) : a.map((v, j) => v + (b[j] - v)*mix);
+        px[4*i] = 255*p[0]; px[4*i + 1] = 255*p[1]; px[4*i + 2] = 255*p[2]; px[4*i + 3] = 255; }
+      oc[l].putImageData(imgs[l], 0, 0); }
+  }
+
+  // the view: each slab an affine map from cells to the canvas; flat, all three share one
+  const ISO = 13.5, GAP = 112;
+  const flatM = cs => [cs, 0, 0, cs, W/2 - cs*WX/2, H/2 - cs*WY/2];
+  function isoM(l){ const s = ISO, a = 0.866*s, b = 0.3*s, c_ = -0.866*s, e = 0.3*s;
+    return [a, b, c_, e, W/2 - (a*WX/2 + c_*WY/2), H/2 + 10 + (l - 1)*GAP - (b*WX/2 + e*WY/2)]; }
+  const lerpM = (p, q, t) => p.map((v, i) => v + (q[i] - v)*t);
+  const setM = m => g.setTransform(d*m[0], d*m[1], d*m[2], d*m[3], d*m[4], d*m[5]);
+  const at = (m, x, y) => [m[0]*x + m[2]*y + m[4], m[1]*x + m[3]*y + m[5]];
+  const ease = t => t < 0.5 ? 2*t*t : 1 - 2*(1 - t)*(1 - t);
+  let k = 0, kPrev = 0, mixT = 1, mixT0 = 0, isoT = 0, isoFrom = 0, isoTo = 0, isoT0 = 0, fadeT0 = 0, kA = 0;
+  const ISO_STEPS = [2, 3, 8, 9];
+  function draw(now){
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);   // no frame of its own: the slabs are the picture
+    // 3: the circles fade in, one channel a beat after the other
+    for(let c = 0; c < C; c++){ const f = k < 3 ? 0 : k > 3 ? 1 : Math.max(0, Math.min(1, (now - fadeT0 - c*450)/900));
+      const e = f*f*(3 - 2*f), t = target[c], r = rho[c]; for(let i = 0; i < NN; i++) r[i] = t[i]*e; }
+    const mix = ease(Math.min(1, (now - mixT0)/700));
+    bake(kPrev, k, mix);
+    const it = Math.min(1, (now - isoT0)/1100); isoT = isoFrom + (isoTo - isoFrom)*ease(it);
+    const flat = flatM(CS), sc = CS + (ISO - CS)*isoT;
+    g.globalCompositeOperation = "lighter"; g.imageSmoothingEnabled = false;
+    for(let l = C - 1; l >= 0; l--){
+      const m = lerpM(flat, isoM(l), isoT); setM(m);
+      g.drawImage(off[l], 0, 0);
+      // each slab's grid in its own colour; stacked, the three add up to a white grid
+      g.strokeStyle = css(PAL[l], 0.32); g.lineWidth = 1.2/sc; g.beginPath();
+      for(let x = 0; x <= WX; x++){ g.moveTo(x, 0); g.lineTo(x, WY); } for(let y = 0; y <= WY; y++){ g.moveTo(0, y); g.lineTo(WX, y); } g.stroke();
+      g.strokeStyle = css(PAL[l], 0.5 + 0.4*isoT); g.lineWidth = 2.5/sc; g.strokeRect(0, 0, WX, WY);   // stacked, the three rims add up to a white frame
+    }
+    g.globalCompositeOperation = "source-over"; g.setTransform(d, 0, 0, d, 0, 0);
+    // 9: the weight each slab is multiplied by, beside it
+    if(k === 9 || (kPrev === 9 && mix < 1)){
+      const al = k === 9 ? mix : 1 - mix;
+      g.font = "600 28px 'IBM Plex Mono', monospace"; g.textAlign = "right"; g.textBaseline = "middle";
+      for(let l = 0; l < C; l++){ const [x, y] = at(lerpM(flat, isoM(l), isoT), 0, WY); const v = M[0][l];   // by each slab's left corner
+        g.globalAlpha = al; g.fillStyle = css(PAL[l].map(q => 0.35 + 0.65*q)); g.fillText("× " + (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1), x - 22, y); }   // rounded as the matrix shows it
+      g.globalAlpha = 1; }
+    // 6, 7: the kernel, square, every cell of it, over the middle of the picture
+    kA += ((k === 6 || k === 7 ? 1 : 0) - kA)*0.1;
+    if(kA > 0.01 && kern){
+      // on the grid, centred on a cell, high enough to leave room for the profile under it
+      const n = 2*KR + 1, K = kern[0], fm = flatM(CS), x0 = fm[4] + (WX/2 - KR)*CS, y0 = fm[5] + (8 - KR)*CS;
+      let pp = 1e-12, pn = 1e-12; for(const v of K){ pp = Math.max(pp, v); pn = Math.max(pn, -v); }
+      setM(flatM(CS)); g.globalAlpha = 0.55*kA; g.fillStyle = "#000"; g.fillRect(0, 0, WX, WY); g.setTransform(d, 0, 0, d, 0, 0);
+      g.globalAlpha = kA; g.fillStyle = "#000"; g.fillRect(x0 - 4, y0 - 4, n*CS + 8, n*CS + 8);
+      for(let j = 0; j < n; j++) for(let i = 0; i < n; i++){
+        const v = K[j*n + i], t = Math.abs(v)/(v >= 0 ? pp : pn), s = v >= 0 ? POS : NEG, b = 0.06 + 0.94*Math.min(1, t);   // each sign to its own peak, linear, so the ring shows its rise and fall
+        g.fillStyle = Math.abs(v) < 1e-9 ? "rgb(22,24,28)" : `rgb(${Math.round(18 + (s[0] - 18)*b)},${Math.round(20 + (s[1] - 20)*b)},${Math.round(24 + (s[2] - 24)*b)})`;
+        g.fillRect(x0 + i*CS + 1.5, y0 + j*CS + 1.5, CS - 3, CS - 3); }
+      g.strokeStyle = css(PAL[0]); g.lineWidth = 3; g.strokeRect(x0 - 4, y0 - 4, n*CS + 8, n*CS + 8);
+      // its profile through the middle, column for column: two bells, the narrow one taken away, so it dips below zero
+      if(prof){
+        const py0 = y0 + n*CS + 16, ph = H - 10 - py0, zy = py0 + ph*0.42, L = prof.length; let pm = 1e-12; for(const v of prof) pm = Math.max(pm, Math.abs(v)); for(const b of bells) for(const v of b) pm = Math.max(pm, -v*0.84, v*0.84/0.42*0.58);
+        // K(r) through the middle of the kernel, on a true, linear scale
+        const X = i => x0 + (i + 0.5)/L*n*CS, Y = v => zy - v/pm*ph*0.5;
+        g.fillStyle = "rgba(0,0,0,.85)"; g.fillRect(x0 - 4, py0 - 6, n*CS + 8, ph + 8);
+        g.strokeStyle = "rgba(255,255,255,.08)"; g.lineWidth = 1; g.beginPath();
+        for(let i = 1; i < n; i++){ g.moveTo(x0 + i*CS, py0); g.lineTo(x0 + i*CS, py0 + ph - 4); } g.stroke();
+        for(const [sg, col] of [[1, POS], [-1, NEG]]){
+          const grad = g.createLinearGradient(0, zy - sg*ph*0.5, 0, zy);
+          grad.addColorStop(0, `rgba(${col.join(",")},.42)`); grad.addColorStop(1, `rgba(${col.join(",")},.04)`);
+          g.fillStyle = grad; g.beginPath(); g.moveTo(X(0), zy);
+          for(let i = 0; i < L; i++) g.lineTo(X(i), sg*prof[i] > 0 ? Y(prof[i]) : zy);
+          g.lineTo(X(L - 1), zy); g.closePath(); g.fill(); }
+        g.strokeStyle = "rgba(255,255,255,.3)"; g.beginPath(); g.moveTo(x0, zy); g.lineTo(x0 + n*CS, zy); g.stroke();
+        g.lineWidth = 2.5; g.lineCap = "round";
+        for(let i = 0; i < L - 1; i++){ const v = (prof[i] + prof[i + 1])/2;
+          g.strokeStyle = `rgba(${(v >= 0 ? POS : NEG).join(",")},.9)`; g.beginPath(); g.moveTo(X(i), Y(prof[i])); g.lineTo(X(i + 1), Y(prof[i + 1])); g.stroke(); }
+        // the two bells it is made of, dashed: the wide positive one and the narrow upside-down one
+        g.setLineDash([6, 5]); g.lineWidth = 1.8;
+        for(const b of bells){ g.strokeStyle = b[(L - 1) >> 1] >= 0 ? "rgba(90,150,255,.75)" : "rgba(255,90,90,.75)"; g.beginPath();
+          for(let i = 0; i < L; i++) i ? g.lineTo(X(i), Y(b[i])) : g.moveTo(X(i), Y(b[i])); g.stroke(); }
+        g.setLineDash([]);
+        g.font = "500 15px 'IBM Plex Mono', monospace"; g.textAlign = "left"; g.textBaseline = "top";
+        g.fillStyle = "rgba(255,255,255,.85)"; g.fillText("K(r)", x0 + 8, py0 + 2);
+        g.fillStyle = "rgba(255,255,255,.55)"; g.fillText("- - the two bells", x0 + 8, py0 + 20);
+      }
+      // one per channel, at the side
+      const s = 9;
+      for(let c = 0; c < C; c++){
+        const K2 = kern[c], xx = 24, yy = 40 + c*(n*s + 34); let q1 = 1e-12, q2 = 1e-12; for(const v of K2){ q1 = Math.max(q1, v); q2 = Math.max(q2, -v); }
+        g.fillStyle = "#000"; g.fillRect(xx - 6, yy - 6, n*s + 12, n*s + 12);
+        for(let j = 0; j < n; j++) for(let i = 0; i < n; i++){ const v = K2[j*n + i], t = Math.abs(v)/(v >= 0 ? q1 : q2), sg = v >= 0 ? POS : NEG, b = 0.06 + 0.94*Math.min(1, t);
+          g.fillStyle = Math.abs(v) < 1e-9 ? "rgb(22,24,28)" : `rgb(${Math.round(18 + (sg[0] - 18)*b)},${Math.round(20 + (sg[1] - 20)*b)},${Math.round(24 + (sg[2] - 24)*b)})`;
+          g.fillRect(xx + i*s + 0.5, yy + j*s + 0.5, s - 1, s - 1); }
+        g.strokeStyle = css(PAL[c]); g.lineWidth = 2.5; g.strokeRect(xx - 6, yy - 6, n*s + 12, n*s + 12);
+      }
+      g.globalAlpha = 1;
+    }
+
+  }
+  const vid = $("fl-vid"), MAP = [0, 1, 2, 3, 5, 6, 5];   // press -> the original picture's step
+  return {
+    enter(){ k = kPrev = 0; mixT0 = 0; isoT = isoFrom = isoTo = 0; },
+    leave(){ if(vid.pause) vid.pause(); },
+    step(n0){
+      const n = MAP[Math.min(n0, MAP.length - 1)], now = performance.now(), was = k;
+      for(const c of $("flb-cap").children) c.classList.toggle("cur", +c.dataset.at === n0);
+      kPrev = k; k = n; mixT0 = now;
+      const want = ISO_STEPS.includes(n) ? 1 : 0;
+      if(want !== isoTo){ isoFrom = isoT; isoTo = want; isoT0 = now; }
+      if(n === 3 && was < 3) fadeT0 = now;
+      const run = n0 >= 6; vid.classList.toggle("on", run);
+      if(vid.play){ if(run){ try{ vid.currentTime = 0; const p = vid.play(); if(p && p.catch) p.catch(() => {}); }catch(e){} } else vid.pause(); }
+    },
+    frame(now){ draw(now); }
+  };
+})();
+$("pl-rmin").value = 0.3/1.3; $("pl-rmax").value = 1/1.3;
+function frameLoop(now){ const h = cur >= 0 && SIMS[slides[cur].dataset.sim]; if(h && h.frame && !document.hidden) h.frame(now); requestAnimationFrame(frameLoop); }
+requestAnimationFrame(frameLoop);
+
+function setStep(k){ const sl = slides[cur]; k = Math.max(0, Math.min(+(sl.dataset.steps || 1) - 1, k));
+  for(let j = 1; j < 16; j++) sl.classList.toggle("s" + j, j <= k); step = k;
+  $("frame").textContent = `${cur + 1}` + (step > 0 ? `.${step}` : ""); savePos();
+  const h = SIMS[sl.dataset.sim]; if(h && h.step) h.step(k); }
+// Where we are goes in the link (#3 is slide 3, #3-2 is slide 3 after two presses) and in the browser's
+// storage, so a refresh comes back to the same slide and the same step.
+function savePos(){ if(building) return; const p = (cur + 1) + (step > 0 ? "-" + step : "");
+  try{ history.replaceState(null, "", "#" + p); }catch(e){}
+  try{ localStorage.setItem("leuven-pos", p); }catch(e){} }
+function readPos(){ let s = location.hash.slice(1);
+  if(!s){ try{ s = localStorage.getItem("leuven-pos") || ""; }catch(e){} }
+  const m = /^(\d+)(?:-(\d+))?$/.exec(s); return m ? [+m[1] - 1, +(m[2] || 0)] : [0, 0]; }
 function next(){ const n = +(slides[cur].dataset.steps || 1); if(step < n - 1) setStep(step + 1); else go(cur + 1); }
 function prev(){ if(step > 0) setStep(step - 1); else go(cur - 1, true); }
-function go(i, atEnd = false){
+function go(i, atEnd = false, st = 0){
   i = Math.max(0, Math.min(slides.length - 1, i)); if(i === cur) return;
-  if(cur >= 0) slides[cur].classList.remove("on");
+  if(cur >= 0){ slides[cur].classList.remove("on"); const h = SIMS[slides[cur].dataset.sim]; if(h && h.leave) h.leave(); }
   cur = i; slides[cur].classList.add("on");
-  setStep(atEnd ? +(slides[cur].dataset.steps || 1) - 1 : 0);
+  { const h = SIMS[slides[cur].dataset.sim]; if(h && h.enter) h.enter(); }
+  setStep(atEnd ? +(slides[cur].dataset.steps || 1) - 1 : st);
   $("count").textContent = `${cur + 1} / ${slides.length}`;
-  try{ history.replaceState(null, "", "#" + (cur + 1)); }catch(e){}
 }
 function fit(){ $("stage").style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth/1440, innerHeight/900)})`; }
 addEventListener("resize", fit); fit();
@@ -83,6 +939,8 @@ addEventListener("keydown", e => {
 });
 $("prev").onclick = prev; $("next").onclick = next;
 $("deck").addEventListener("click", e => { if(!e.target.closest("a, button")) next(); });
-addEventListener("hashchange", () => go((parseInt(location.hash.slice(1), 10) || 1) - 1));
-go((parseInt(location.hash.slice(1), 10) || 1) - 1);
+addEventListener("hashchange", () => { if(building) return; const [i, s] = readPos(); if(i !== cur) go(i, false, s); else setStep(s); });
+let [start, startStep] = readPos();
+if(building){ start = FOCUS - 1; startStep = 0; }
+go(start, false, startStep);
 </script>
