@@ -95,6 +95,26 @@ body{margin:0; background:var(--bg); color:var(--fg); font-family:var(--body); o
 /* Field Life, the short build: the canvas for the picture, a video laid exactly over it for the run */
 #fl-cv{height:620px !important; background:transparent !important; box-shadow:none !important}
 .pl[data-sim="flb"] .plview{height:620px}
+.pl[data-sim="flb"].on{gap:14px}
+.flmat{grid-template-columns:repeat(4, 66px)}
+.pl[data-sim="flb"] #fl-mat{opacity:0}
+.pl[data-sim="flb"].s8 #fl-mat{opacity:1}
+.pl[data-sim="flb"].s14 #fl-mat{opacity:0}
+.flform{position:relative; width:1120px; height:0; transition:height .4s ease}
+.flform.on{height:78px}
+.flform > div{position:absolute; inset:0; display:flex; justify-content:center; align-items:center; gap:12px; color:#fff; font:400 30px/1.12 var(--mono); opacity:0; transition:opacity .4s ease}
+.flform > div.cur{opacity:1}
+.flform .gapl{margin-left:46px}
+.flform sub, .flform sup{font-size:.66em}
+.flform .frac{display:inline-flex; flex-direction:column; align-items:center}
+.flform .frac > span:first-child{padding:0 12px 4px; border-bottom:2px solid #fff}
+.flform .frac > span:last-child{padding:4px 12px 0}
+.flkt{display:none; gap:28px; justify-content:center; font:500 20px/1 var(--mono); color:rgba(238,243,245,.45); pointer-events:none}
+.flkt.on{display:flex}
+.flkt label{display:flex; align-items:center; gap:10px; transition:color .3s}
+.flkt label.cur{color:#fff}
+.flkt input{accent-color:var(--accent); width:150px}
+.flkt span{min-width:58px; font-variant-numeric:tabular-nums}
 #fl-vid{position:absolute; left:0; top:0; width:1120px; height:620px; border-radius:4px; opacity:0; transition:opacity .9s ease; background:#000}
 #fl-vid.on{opacity:1}
 div#fl-vid{display:grid; place-items:center; border:2px dashed rgba(255,255,255,.28); box-sizing:border-box; background:rgba(4,8,11,.92); font:400 20px/1.4 var(--mono); color:var(--mut); text-align:center}
@@ -311,19 +331,44 @@ video.banner{display:block; object-fit:cover; background:#000}
   <div class="mcform" id="mc-form"><span>share<sub>j</sub></span><span>=</span><span class="frac"><span>e<sup>&beta;A<sub>j</sub></sup></span><span>&Sigma;<sub>k &isin; 3&times;3</sub> e<sup>&beta;A<sub>k</sub></sup></span></span></div>
 </section>
 
-<section class="slide pl" data-steps="7" data-sim="flb">
-  <h2>How Field Life combines these ideas</h2>
+<section class="slide pl" data-steps="16" data-sim="flb">
+  <h2>Field Life</h2>
   <div class="plview">
     <canvas id="fl-cv"></canvas>
+    <div class="plmat flmat" id="fl-mat"></div>
     <video id="fl-vid" muted playsinline loop preload="auto" src="leuven-media/fieldlife-run.mp4"></video>
   </div>
   <div class="plcap" id="flb-cap">
     <div data-at="1">A grid</div>
-    <div data-at="2">one layer for every colour</div>
-    <div data-at="3">each cell holds some amount of every colour</div>
-    <div data-at="4">seen from above, the layers blend</div>
-    <div data-at="5">each colour has a kernel: it compares a ring around a cell with the cell itself</div>
-    <div data-at="6">the matrix says where each colour wants to go, and MaCE moves it</div>
+    <div data-at="2">one channel per particle colour</div>
+    <div data-at="3">each cell holds a value in every channel</div>
+    <div data-at="4">blended additively</div>
+    <div data-at="5">blended by dominance</div>
+    <div data-at="6">each channel has a kernel: bells over distance, normalised to sum to 0</div>
+    <div data-at="7">two knobs per bell: its height a and its width &sigma;</div>
+    <div data-at="8">and there is an interaction matrix</div>
+    <div data-at="9">convolving: how much of each colour is around, counted by its kernel</div>
+    <div data-at="10">red's row of the matrix: pulled towards (+) or pushed from (&minus;) each colour</div>
+    <div data-at="11">summed: where red wants to go</div>
+    <div data-at="12">repel needs crowding: a tight blur G of all the mass, any colour</div>
+    <div data-at="13">force scales that; repel pushes mass out of crowded cells, whatever their colour</div>
+    <div data-at="14">MaCE moves the mass along A; &beta; sets how sharply</div>
+    <div data-at="15"></div>
+  </div>
+  <div class="flform" id="fl-form">
+    <div data-at="6"><span>K(r) = &Sigma;<sub>i</sub> a<sub>i</sub> e<sup>&minus;(r / R&sigma;<sub>i</sub>)&sup2;</sup></span><span class="gapl">a = (1, &minus;6.25)</span><span class="gapl">&sigma; = (0.354, 0.141)</span></div>
+    <div data-at="8"><span>U<sub>d</sub> = K<sub>d</sub> &lowast; &rho;<sub>d</sub></span></div>
+    <div data-at="9"><span>M<sub>red,d</sub> U<sub>d</sub></span></div>
+    <div data-at="10"><span>&Sigma;<sub>d</sub> M<sub>cd</sub> U<sub>d</sub></span></div>
+    <div data-at="10.5"><span>crowd = &Sigma;<sub>d</sub> G &lowast; &rho;<sub>d</sub></span><span class="gapl">G: a Gaussian, width 0.22 R</span></div>
+    <div data-at="11"><span>A<sub>c</sub> = F &Sigma;<sub>d</sub> M<sub>cd</sub> U<sub>d</sub> &minus; repel &Sigma;<sub>d</sub> G &lowast; &rho;<sub>d</sub></span></div>
+    <div data-at="12"><span>share<sub>j</sub> =</span><span class="frac"><span>e<sup>&beta;A<sub>c,j</sub></sup></span><span>&Sigma;<sub>k &isin; 3&times;3</sub> e<sup>&beta;A<sub>c,k</sub></sup></span></span><span class="gapl">&beta; = 3</span></div>
+  </div>
+  <div class="flkt" id="fl-ktune">
+    <label>a&#8321; <input data-t="0" data-p="a" type="range" min="0" max="2" step="0.01" tabindex="-1"><span></span></label>
+    <label>&sigma;&#8321; <input data-t="0" data-p="w" type="range" min="0.05" max="0.6" step="0.005" tabindex="-1"><span></span></label>
+    <label>a&#8322; <input data-t="1" data-p="a" type="range" min="-12" max="0" step="0.05" tabindex="-1"><span></span></label>
+    <label>&sigma;&#8322; <input data-t="1" data-p="w" type="range" min="0.03" max="0.4" step="0.005" tabindex="-1"><span></span></label>
   </div>
 </section>
 
@@ -416,7 +461,7 @@ let cur = -1, step = 0;
 // While the deck is being built in the preview, it always opens on the slide that was just changed.
 // Opened from disk, from a local server or from izhv.eu it is a normal deck: it starts at slide 1 and a
 // refresh comes back to where you were. Set FOCUS to 0 to switch this off everywhere.
-const FOCUS = 9;
+const FOCUS = 0;
 const building = FOCUS > 0 && location.protocol !== "file:" && !/(^|\.)izhv\.eu$|^localhost$|^127\.|^192\.168\.|^10\./.test(location.hostname);
 // A slide with data-steps="n" builds in n stages: each press adds class s1, s2, ...
 // Everything random in the talk comes from here, so every run shows the same thing.
@@ -845,11 +890,13 @@ SIMS.mace = (() => {
   };
 })();
 // one simple slide: the close-up of a single cell splitting its mass over its 3x3 neighbourhood
-/* ------------------------------------------------------------ Field Life, the short build
-   The picture is the one from talk.html (three slabs, one per channel, that stand apart or lie on top of each
-   other), with its drawing code unchanged. Only a few of its steps are used, there are no formulas, and the
-   running world at the end is a rendered video, so nothing heavy runs on the laptop.
-   Presses: 1 grid, 2 channels, 3 concentrations, 4 seen together, 5 a kernel, 6 run. */
+/* ------------------------------------------------------------ Field Life, the full build
+   The picture and its steps are the ones from talk.html: three slabs, one per channel, that stand apart or lie
+   on top of each other; the kernel and its knobs; the matrix; convolving, weighting by red's row, summing into
+   A; crowding; force and repel; MaCE. Two things differ: the formulas are plain HTML, and the running world at
+   the end is a rendered video, so nothing heavy runs on the laptop and nothing needs the network.
+   Presses: 1 grid, 2 channels, 3 mass, 4 additive, 5 dominant, 6 kernel, 7 its knobs, 8 matrix, 9 convolve,
+   10 weight by the matrix row, 11 sum into A, 12 crowding, 13 force and repel, 14 MaCE, 15 run. */
 SIMS.flb = (() => {
   const cv = $("fl-cv"), W = 1120, H = 620, d = Math.min(2, devicePixelRatio || 1);
   cv.width = W*d; cv.height = H*d; const g = cv.getContext("2d");
@@ -893,6 +940,60 @@ SIMS.flb = (() => {
     // each bell on its own, same scale as the profile: what the profile is the sum of
     bells = K_.terms.map(t => prof.map((_, i) => t.a*Math.exp(-(((Math.abs(i - KH)/KH - t.r)/t.w)**2))/hi.l1)); }
   setKernel(KDEF);
+  // the matrix, beside the picture
+  const mat = $("fl-mat");
+  function buildMat(){
+    mat.innerHTML = ""; mat.style.gridTemplateColumns = "repeat(4, 66px)"; mat.style.gridAutoRows = "66px";
+    mat.appendChild(document.createElement("div"));
+    for(let c = 0; c < C; c++){ const h = document.createElement("div"); h.innerHTML = `<span class="dot" style="background:${css(PAL[c])}"></span>`; mat.appendChild(h); }
+    for(let r = 0; r < C; r++){
+      const h = document.createElement("div"); h.innerHTML = `<span class="dot" style="background:${css(PAL[r])}"></span>`; mat.appendChild(h);
+      for(let c = 0; c < C; c++){ const e = document.createElement("div"), v = M[r][c], a = Math.min(1, Math.abs(v))*0.85;
+        e.dataset.r = r; e.style.background = v >= 0 ? `rgba(70,130,255,${a})` : `rgba(255,70,70,${a})`;
+        e.textContent = (v >= 0 ? "+" : "\u2212") + Math.abs(v).toFixed(1); mat.appendChild(e); }
+    }
+  }
+  buildMat();
+  // 7: the two bells' heights and widths on sliders; the square and the profile follow
+  const ktune = $("fl-ktune");
+  const kshow = el => el.nextElementSibling.textContent = (+el.value).toFixed(el.dataset.p === "a" ? 2 : 3);
+  function syncK(){ for(const el of ktune.querySelectorAll("input")){ el.value = KCUR.terms[+el.dataset.t][el.dataset.p]; kshow(el); } }
+  // each number in turn swings down, up and back over a few seconds, then the next
+  const SWING = [[0.3, 1.8], [0.18, 0.55], [-2, -11], [0.07, 0.3]], KT = 3600;
+  let ktT0 = 0;
+  function animK(now){
+    const els = [...ktune.querySelectorAll("label")], t = Math.max(0, now - ktT0)/KT, j = Math.floor(t) % 4, f = t - Math.floor(t);
+    KCUR = JSON.parse(JSON.stringify(KDEF));
+    const inp = els[j].querySelector("input"), ti = +inp.dataset.t, pr = inp.dataset.p, v0 = KDEF.terms[ti][pr], [lo, hi] = SWING[j];
+    const e = x => x*x*(3 - 2*x), q = f*3, v = q < 1 ? v0 + (lo - v0)*e(q) : q < 2 ? lo + (hi - lo)*e(q - 1) : hi + (v0 - hi)*e(q - 2);   // default -> low -> high -> default, eased
+    KCUR.terms[ti][pr] = v;
+    els.forEach((l, i) => l.classList.toggle("cur", i === j));
+    syncK(); setKernel(KCUR);
+  }
+  // U_d = K_d * rho_d on the window (nothing outside it), and A for the first channel
+  let sU = 1, sA = 1, sAF = 1, sNB = 1;
+  function convolve(){
+    if(!kern) return;
+    const n = 2*KR + 1;
+    for(let c = 0; c < C; c++){ const K = kern[c], r = target[c], u = U[c];
+      for(let y = 0; y < WY; y++) for(let x = 0; x < WX; x++){ let v = 0;
+        for(let j = -KR; j <= KR; j++){ const yy = y + j; if(yy < 0 || yy >= WY) continue;
+          for(let i = -KR; i <= KR; i++){ const xx = x + i; if(xx < 0 || xx >= WX) continue; v += K[(j + KR)*n + i + KR]*r[yy*WX + xx]; } }
+        u[y*WX + x] = v; } }
+    let mu = 0, ma = 0;
+    for(let i = 0; i < NN; i++){ let a = 0; for(let dd = 0; dd < C; dd++){ a += M[0][dd]*U[dd][i]; mu = Math.max(mu, Math.abs(U[dd][i])); } A0[i] = a; ma = Math.max(ma, Math.abs(a)); }
+    sU = 0.9/Math.max(mu, 1e-9); sA = 0.9/Math.max(ma, 1e-9);
+    // the full affinity: force times that, minus repel times a tight blur of all the mass (sigma 0.22 of the reach, as the engine)
+    const sg = 0.22*KR, G = []; let gt = 0; for(let i = -4; i <= 4; i++){ G.push(Math.exp(-0.5*i*i/(sg*sg))); gt += G[G.length - 1]; }
+    for(let y = 0; y < WY; y++) for(let x = 0; x < WX; x++){ let v = 0;
+      for(let j = -4; j <= 4; j++) for(let i = -4; i <= 4; i++){ const xx = x + i, yy = y + j; if(xx < 0 || yy < 0 || xx >= WX || yy >= WY) continue;
+        let m = 0; for(let c = 0; c < C; c++) m += target[c][yy*WX + xx]; v += G[i + 4]*G[j + 4]*m; }
+      NB[y*WX + x] = v/(gt*gt); }
+    const F = 90, RP = 6; let mf = 0;   // the world's own force and repel
+    for(let i = 0; i < NN; i++){ AF[i] = F*A0[i] - RP*NB[i]; mf = Math.max(mf, Math.abs(AF[i])); }
+    sAF = 0.9/Math.max(mf, 1e-9);
+    let mn = 0; for(let i = 0; i < NN; i++) mn = Math.max(mn, NB[i]); sNB = 0.95/Math.max(mn, 1e-9);
+  }
   const signed = v => { const t = Math.min(1, Math.abs(v)), s = v >= 0 ? POS : NEG; return [s[0]/255*t, s[1]/255*t, s[2]/255*t]; };
   function content(k, l, i){
     const m = rho[l][i];
@@ -1015,23 +1116,33 @@ SIMS.flb = (() => {
     }
 
   }
-  const vid = $("fl-vid"), MAP = [0, 1, 2, 3, 5, 6, 5];   // press -> the original picture's step
+  const vid = $("fl-vid");
   return {
     enter(){ k = kPrev = 0; mixT0 = 0; isoT = isoFrom = isoTo = 0; },
     leave(){ if(vid.pause) vid.pause(); },
     step(n0){
-      const n = MAP[Math.min(n0, MAP.length - 1)], now = performance.now(), was = k;
+      // 7 is the kernel again, with its knobs; 12 is the crowding that repel uses, between the sum (10) and A (11)
+      const n = n0 <= 6 ? n0 : n0 === 7 ? 6 : n0 <= 11 ? n0 - 1 : n0 === 12 ? 10.5 : n0 - 2;
+      ktune.classList.toggle("on", n0 === 7);
+      if(n0 === 7){ ktT0 = performance.now(); syncK(); } else { KCUR = JSON.parse(JSON.stringify(KDEF)); setKernel(KDEF); }
       for(const c of $("flb-cap").children) c.classList.toggle("cur", +c.dataset.at === n0);
+      const form = $("fl-form"); form.classList.toggle("on", (n === 6 && n0 !== 7) || (n >= 8 && n <= 12));   // the knobs take the formula's place
+      for(const c of form.children) c.classList.toggle("cur", +c.dataset.at === n && n0 !== 7);
+      for(const e of mat.querySelectorAll("[data-r]")) e.classList.toggle("row", n >= 9 && n <= 11 && n !== 10.5 && e.dataset.r === "0");
+      const now = performance.now(), was = k;
       kPrev = k; k = n; mixT0 = now;
       const want = ISO_STEPS.includes(n) ? 1 : 0;
       if(want !== isoTo){ isoFrom = isoT; isoTo = want; isoT0 = now; }
       if(n === 3 && was < 3) fadeT0 = now;
-      const run = n0 >= 6; vid.classList.toggle("on", run);
+      if(n >= 8) convolve();
+      // 15: the world runs, as a rendered video over the picture
+      const run = n0 >= 15; vid.classList.toggle("on", run);
       if(vid.play){ if(run){ try{ vid.currentTime = 0; const p = vid.play(); if(p && p.catch) p.catch(() => {}); }catch(e){} } else vid.pause(); }
     },
-    frame(now){ draw(now); }
+    frame(now){ if(ktune.classList.contains("on")) animK(now); draw(now); }
   };
 })();
+
 /* ------------------------------------------------------------ training Field Life
    The lizard slide of talk.html, shorter: the target, the seed, the trained run, and the same run with every
    colour shown. The runs are videos recorded from the page's own engine.
