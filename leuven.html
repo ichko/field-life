@@ -121,6 +121,12 @@ div#fl-vid{display:grid; place-items:center; border:2px dashed rgba(255,255,255,
 
 /* training Field Life: the target picture, then the trained world as two videos in a square frame */
 .pl[data-sim="lizb"] .plview{height:620px}
+#liz-cv{position:absolute; inset:0; width:1120px; height:620px !important; background:transparent !important; box-shadow:none !important; pointer-events:none}
+.lizv{position:absolute; left:250px; top:0; width:620px; height:620px; border-radius:4px; opacity:0; transition:opacity .6s ease; background:#000}
+.lizv.on{opacity:1}
+.lizemoji{position:absolute; left:310px; top:60px; width:500px; height:500px; object-fit:contain; opacity:0; transition:opacity .6s ease}
+.pl[data-sim="lizb"].s1 .lizemoji{opacity:1}
+.pl[data-sim="lizb"].s2 .lizemoji{opacity:0}
 .pl[data-sim="lizb"].on{gap:14px}
 .lizemoji{position:absolute; left:310px; top:60px; width:500px; height:500px; object-fit:contain; opacity:0; transition:opacity .6s ease}
 .lizvid{position:absolute; left:250px; top:0; width:620px; height:620px; border-radius:4px; opacity:0; transition:opacity .6s ease; background:#000}
@@ -408,13 +414,27 @@ video.banner{display:block; object-fit:cover; background:#000}
   </div>
 </section>
 
-<section class="slide page stack" data-sim="lizb">
-  <h2>Fitted with the method used for Neural Cellular Automata</h2>
-  <div class="duo">
-    <figure><video class="duov" id="liz-a" muted playsinline loop preload="auto" src="leuven-media/lizard-A.mp4"></video><figcaption>three colours draw the lizard</figcaption></figure>
-    <figure><video class="duov" id="liz-b" muted playsinline loop preload="auto" src="leuven-media/lizard-B.mp4"></video><figcaption>all 12 colours: the other nine are scaffold</figcaption></figure>
+<section class="slide pl" data-steps="8" data-sim="lizb">
+  <h2>Training a lizard</h2>
+  <div class="plview">
+    <video class="lizv" id="liz-a" muted playsinline loop preload="auto" src="leuven-media/lizard-A.mp4"></video>
+    <video class="lizv" id="liz-b" muted playsinline loop preload="auto" src="leuven-media/lizard-B.mp4"></video>
+    <img class="lizemoji" id="liz-emoji" src="lizard-target.png" alt="the lizard emoji, as the fit saw it">
+    <canvas id="liz-cv"></canvas>
   </div>
-  <p class="under">Every step is differentiable, end to end, so gradient descent can fit the rule.</p>
+  <div class="plcap" id="liz-cap">
+    <div data-at="1">the target: a picture</div>
+    <div data-at="2">the start: a disc holding a fixed amount of each of 12 colours</div>
+    <div data-at="3">run it, compare with the picture, backpropagate through every step</div>
+    <div data-at="5">it learns the matrix, force, repel, &beta;, the seed and every kernel</div>
+    <div data-at="6">each kernel: 20 bells, each at its own distance, with angular lobes</div>
+    <div data-at="7">fitted on roughly the first 1000 steps; past that, nothing keeps it in shape</div>
+    <div data-at="4">all 12 colours: the lizard is three of them, the rest is the scaffold that grows it</div>
+  </div>
+  <div class="flform" id="liz-form">
+    <div data-at="3"><span>loss = &#8214; &rho;(t) &minus; picture &#8214;&sup2;</span></div>
+    <div data-at="6"><span>K(r, &theta;) = &Sigma;<sub>i = 1&hellip;20</sub> a<sub>i</sub> e<sup>&minus;((r/R &minus; &mu;<sub>i</sub>) / &sigma;<sub>i</sub>)&sup2;</sup> cos(m<sub>i</sub>&theta; + &phi;<sub>i</sub>)</span></div>
+  </div>
 </section>
 
 <section class="slide page">
@@ -1144,14 +1164,70 @@ SIMS.flb = (() => {
 })();
 
 /* ------------------------------------------------------------ training Field Life
-   The lizard slide of talk.html, shorter: the target, the seed, the trained run, and the same run with every
-   colour shown. The runs are videos recorded from the page's own engine.
-   One view: the trained world growing from its seed, twice: as it was trained to look, and with every colour shown. */
+   The steps and their words are the ones from talk.html. There the trained world ran live; here the run is two
+   rendered videos of it (the three colours that draw the lizard, and all twelve), and the matrix and the
+   kernels are drawn from the trained world's own file, so nothing heavy runs on the laptop.
+   Presses: 1 the target, 2 the seed, 3 run, 4 all colours, 5 what is learned (the matrix), 6 the kernels,
+   7 only the first thousand steps. */
 SIMS.lizb = (() => {
-  const vids = () => [$("liz-a"), $("liz-b")].filter(v => v && v.play);
-  return {   // the two videos are the same run, so they start together
-    enter(){ for(const v of vids()){ try{ v.currentTime = 0; }catch(e){} const p = v.play(); if(p && p.catch) p.catch(() => {}); } },
-    leave(){ for(const v of vids()) v.pause(); }
+  const cv = $("liz-cv"), W = 1120, H = 620, d = Math.min(2, devicePixelRatio || 1);
+  cv.width = W*d; cv.height = H*d; const g = cv.getContext("2d");
+  const va = $("liz-a"), vb = $("liz-b"); let k = 0, cfg = null, kimgs = null;
+  // every kernel as a picture: blue where it pulls, red where it pushes, each to its own peak.
+  // K(r, theta) = sum of bells in r/R, each times cos(m theta + phase), faded to zero at the rim, shifted to sum to zero
+  function kernelPicture(kn){
+    const n = 97, h = (n - 1)/2, K = new Float32Array(n*n), tap = new Float32Array(n*n); let sK = 0, sW = 0;
+    for(let y = 0; y < n; y++) for(let x = 0; x < n; x++){
+      const px = (x - h)/h, py = (h - y)/h, rr = Math.hypot(px, py); if(rr > 1) continue;
+      const th = Math.atan2(py, px); let v = 0;
+      for(const t of kn.terms) v += t.a*Math.exp(-(((rr - t.r)/t.w)**2))*(t.m ? Math.cos(t.m*th + (t.phase || 0)) : 1);
+      const f = Math.max(0, Math.min(1, (1 - rr)/Math.max(1e-3, kn.feather))), w = f*f*(3 - 2*f);
+      K[y*n + x] = v*w; tap[y*n + x] = w; sK += v*w; sW += w; }
+    const mean = sW > 1e-9 ? sK/sW : 0; let pp = 1e-12, pn = 1e-12;
+    for(let i = 0; i < n*n; i++){ K[i] -= mean*tap[i]; pp = Math.max(pp, K[i]); pn = Math.max(pn, -K[i]); }
+    const c = document.createElement("canvas"); c.width = c.height = n; const cx = c.getContext("2d"), im = cx.createImageData(n, n);
+    for(let i = 0; i < n*n; i++){ const v = K[i], t = Math.pow(Math.abs(v)/(v >= 0 ? pp : pn), 0.6), col = v >= 0 ? [90, 150, 255] : [255, 90, 90];
+      im.data[4*i] = 8 + (col[0] - 8)*t; im.data[4*i + 1] = 10 + (col[1] - 10)*t; im.data[4*i + 2] = 14 + (col[2] - 14)*t; im.data[4*i + 3] = 255; }
+    cx.putImageData(im, 0, 0); return c;
+  }
+  fetch("lizard-512.json").then(r => r.json()).then(j => { cfg = j.cfg; kimgs = cfg.kernels.map(kernelPicture); }).catch(() => {});
+  function draw(){
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+    if(!cfg) return;
+    // 5: the learned matrix, 12 x 12, no numbers, beside the square
+    if(k === 5){
+      const C = cfg.C, cs = 16, x0 = 890, y0 = 150; g.fillStyle = "rgba(0,0,0,.75)"; g.fillRect(x0 - 10, y0 - 10, C*cs + 20, C*cs + 20);
+      for(let r = 0; r < C; r++) for(let c = 0; c < C; c++){ const v = cfg.mat[r*C + c], a = Math.min(1, Math.abs(v))*0.9;
+        g.fillStyle = v >= 0 ? `rgba(70,130,255,${a})` : `rgba(255,70,70,${a})`; g.fillRect(x0 + c*cs + 1, y0 + r*cs + 1, cs - 2, cs - 2); }
+    }
+    // 6: the twelve kernels it found, each at its own reach
+    if(k === 6 && kimgs){
+      g.fillStyle = "rgba(0,0,0,.82)"; g.fillRect(0, 0, W, H);
+      const cols = 6, sz = 150, gap = 22, x0 = (W - cols*sz - (cols - 1)*gap)/2, y0 = (H - 2*sz - gap)/2;
+      let Rm = 1; for(const kn of cfg.kernels) Rm = Math.max(Rm, kn.R);
+      g.imageSmoothingEnabled = true;
+      kimgs.forEach((im, i) => { const x = x0 + (i % cols)*(sz + gap), y = y0 + Math.floor(i/cols)*(sz + gap), s_ = sz*cfg.kernels[i].R/Rm;
+        g.strokeStyle = "rgba(255,255,255,.25)"; g.lineWidth = 1; g.strokeRect(x, y, sz, sz);
+        g.drawImage(im, x + (sz - s_)/2, y + (sz - s_)/2, s_, s_); });
+    }
+  }
+  const play = (v, restart) => { if(!v.play) return; try{ if(restart) v.currentTime = 0; const p = v.play(); if(p && p.catch) p.catch(() => {}); }catch(e){} };
+  const still = v => { if(!v.pause) return; v.pause(); try{ v.currentTime = 0; }catch(e){} };
+  return {
+    enter(){ k = 0; still(va); still(vb); va.classList.remove("on"); vb.classList.remove("on"); },
+    leave(){ if(va.pause) va.pause(); if(vb.pause) vb.pause(); },
+    step(n0){
+      for(const c of $("liz-cap").children) c.classList.toggle("cur", +c.dataset.at === n0);
+      const form = $("liz-form"); form.classList.toggle("on", n0 === 3 || n0 === 6);
+      for(const c of form.children) c.classList.toggle("cur", +c.dataset.at === n0);
+      const was = k; k = n0;
+      // the three-colour run from the seed on; the all-colour run for its own step
+      va.classList.toggle("on", n0 >= 2 && n0 !== 4); vb.classList.toggle("on", n0 === 4);
+      if(n0 <= 2){ still(va); still(vb); }                            // 2: the seed, waiting
+      else if(n0 === 4){ va.pause(); play(vb, true); }                // all twelve colours, from the seed again
+      else { vb.pause(); play(va, was < 3 || was === 4); }            // run; coming back from the twelve, from the seed
+    },
+    frame(){ draw(); }
   };
 })();
 $("pl-rmin").value = 0.3/1.3; $("pl-rmax").value = 1/1.3;
