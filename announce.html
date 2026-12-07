@@ -1,0 +1,383 @@
+<meta charset="utf-8">
+<title>Field Life Talk Video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* A video, as a page: one 1080 x 1350 frame (4:5; or 1080 x 1920, 9:16, for a reel) that plays by itself on its own clock, so it can be watched,
+   paused and scrubbed here, and recorded frame by frame later. The words of the talk over a live world whose
+   mass is cut down to a disc, filled up again and drawn on, and whose rule moves from world to world. One look, dark, whatever the viewer's theme. */
+:root{
+  --bg:#04080B; --fg:#EEF3F5; --mut:#7d8a91;
+  --display:"Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif;   /* the title */
+  --sans:"Space Grotesk", system-ui, sans-serif;                             /* the facts */
+  --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;           /* the player only */
+  --sun:#FFD23F; --dim:#AEB8BE; --edge:#C9CED2;
+  color-scheme:dark;
+  --H:1350px; --top:0px; --bot:0px;   /* the frame's height, and how far the words keep from its top and bottom */
+}
+html, body{height:100%}
+body{margin:0; background:#000; color:var(--fg); overflow:hidden; font-family:var(--sans)}
+#stage{position:fixed; left:50%; top:50%; width:1080px; height:var(--H); transform-origin:center; background:var(--bg); overflow:hidden}
+#eng{position:absolute; left:0; top:0; width:1080px; height:var(--H); border:0; pointer-events:none; background:#000; opacity:0}
+#eng.on{opacity:1}   /* the engine is the site's page: not shown until its controls are hidden and the world is in */
+#cur{position:absolute; left:0; top:0; width:0; height:0; border:3px solid rgba(255,255,255,.9); border-radius:50%; box-shadow:0 0 0 1.5px rgba(0,0,0,.5); opacity:0; pointer-events:none}
+.scrim{position:absolute; left:0; right:0; pointer-events:none; opacity:0}
+#st{top:0; height:calc(380px + var(--top)); background:linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.9) calc(var(--top) - 30px), rgba(0,0,0,.88) calc(var(--top) + 190px), rgba(0,0,0,.55) calc(var(--top) + 281px), rgba(0,0,0,.2) calc(var(--top) + 342px), transparent)}
+#sb{bottom:0; height:calc(340px + var(--bot)); background:linear-gradient(transparent, rgba(0,0,0,.25) 51px, rgba(0,0,0,.65) 119px, rgba(0,0,0,.9) 187px, rgba(0,0,0,.92) 340px, rgba(0,0,0,.35))}
+#words{position:absolute; inset:var(--top) 0 var(--bot) 0; color:#fff; text-shadow:0 2px 14px rgba(0,0,0,.85), 0 0 3px rgba(0,0,0,.8); opacity:0}
+#words .when{position:absolute; left:64px; top:60px; margin:0; font:600 24px/1 var(--sans); letter-spacing:.1em; text-transform:uppercase; color:var(--sun)}
+#words h1{position:absolute; left:61px; top:98px; margin:0; font-family:var(--display); font-weight:600; font-size:92px; line-height:1; letter-spacing:-.03em}
+#words .sub{position:absolute; left:64px; top:204px; margin:0; font:500 34px/1.1 var(--sans); letter-spacing:-.005em; white-space:nowrap}
+#words .who{position:absolute; left:64px; bottom:116px; margin:0; font:600 44px/1 var(--sans); letter-spacing:-.01em}
+#words .where{position:absolute; left:64px; bottom:60px; margin:0; font:500 30px/1 var(--sans); color:var(--dim); display:flex; align-items:center; gap:16px}
+/* Belgium's flag, drawn: a flag emoji is a pair of letters on some machines */
+.be{display:inline-flex; width:42px; height:28px; border-radius:4px; overflow:hidden; box-shadow:0 0 0 2px var(--edge); margin-left:4px}
+.be i{flex:1} .be i:nth-child(1){background:#000} .be i:nth-child(2){background:#FDDA24} .be i:nth-child(3){background:#EF3340}
+#words .link{position:absolute; right:64px; bottom:60px; margin:0; font:600 30px/1 var(--sans); color:var(--sun)}
+#msg{position:absolute; left:0; right:0; top:640px; text-align:center; font:400 22px/1.5 var(--mono); color:var(--mut)}
+/* the player: outside the frame, never part of the video */
+#bar{position:fixed; left:0; right:0; bottom:0; display:flex; gap:12px; align-items:center;
+  padding:10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+  background:linear-gradient(transparent, rgba(0,0,0,.85)); font:500 13px/1 var(--mono); color:var(--fg); z-index:5}
+#bar button{font:inherit; color:var(--fg); background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.25); border-radius:3px; padding:7px 12px; cursor:pointer; min-width:64px}
+#bar input{flex:1; min-width:0; accent-color:#fff}
+#bar span{min-width:9.5em; text-align:right; font-variant-numeric:tabular-nums}
+#bar #wname{min-width:0; color:#9fe0ff}
+#diag{position:fixed; left:0; right:0; top:0; margin:0; padding:10px 16px; background:rgba(70,0,0,.94); color:#ffdcdc;
+  font:400 12px/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; user-select:all; -webkit-user-select:all; z-index:6}
+/* a reel: no word of the talk. The name and one line on what it is at the top, on a band that is dark from the very
+   edge; the link at the right of that band. The words keep clear of the top and the bottom, where the app lays its own things. */
+body.reel #words .when, body.reel #words .who, body.reel #words .where{display:none}
+body.reel #words h1{top:0} body.reel #words .sub{top:108px}
+body.reel #st{height:calc(290px + var(--top)); background:linear-gradient(rgba(0,0,0,.95), rgba(0,0,0,.9) calc(var(--top) + 150px), rgba(0,0,0,.5) calc(var(--top) + 215px), rgba(0,0,0,.18) calc(var(--top) + 262px), transparent)}
+/* the link sits in the same band, at the right, level with the name: nothing floats lower down */
+body.reel #words .link{bottom:auto; top:28px; right:64px; font-size:32px}   /* the middle of its letters level with the middle of the title's */
+body.reel #sb{display:none}
+body.rec #bar, body.rec #diag{display:none}
+</style>
+
+<div id="stage">
+  <iframe id="eng" title="Field Life engine" tabindex="-1"></iframe>
+  <div id="cur"></div>
+  <div class="scrim" id="st"></div><div class="scrim" id="sb"></div>
+  <div id="words">
+    <p class="when">TALK · MON 7 DEC · 13:55</p>
+    <h1>Field Life</h1>
+    <p class="sub">Borrowing from physics to find lifelike behaviour</p>
+    <p class="who">Iliya Zhechev</p>
+    <p class="where"><span>Life As It Could Be</span><span>·</span><span>KU Leuven</span><span class="be" role="img" aria-label="Belgium"><i></i><i></i><i></i></span></p>
+    <p class="link">izhv.eu/field-life</p>
+  </div>
+  <div id="msg">loading the simulation…</div>
+</div>
+<pre id="diag" hidden></pre>
+<div id="bar"><button id="play">pause</button><button id="size" title="Switch between the small and the full world, and load again">small</button><button id="shape" title="Switch between the 4:5 frame and the 9:16 one, and load again">4:5</button><button id="snd" aria-pressed="false">sound off</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="wname"></span><span id="time"></span></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search), REC = Q.has("rec");
+if(REC) document.body.classList.add("rec");
+
+/* ------------------------------------------------------------ the script of the video: change it here
+   The world never stops and its field is never swapped: it starts from one world that has already run, and from
+   there only its rule and its mass change, the way they can on the site. One line for each scene: t, the second
+   it starts at, the world whose rule it moves to, and via, what happens on the way:
+     glide   only the rule slides over
+     gather  the mass outside a disc in the middle is erased, and the disc is topped up to what a disc seed holds
+     fill    mass is added, from the middle outwards, until the frame holds what a full world does
+             (or the share of that given as full: some worlds are better with room to move)
+     draw    a brush goes round and adds mass
+   The rule slides over in all of them. */
+const SCENES = [
+  { t: 0,    state: "full-5" },
+  { t: 4,    world: "fine furious spread 2",   via: "glide" },
+  { t: 7.5,  world: "fine fast filling 4",     via: "gather" },
+  { t: 12,   world: "small fast spread 3",     via: "fill", full: 0.4 },
+  { t: 15.5, world: "fine furious clustered",  via: "glide" },
+  { t: 18.5, world: "fine fast scattered",     via: "gather" },
+  { t: 22,   world: "small brisk scattered 2", via: "draw", len: 3.5, turns: 2.5, full: 0.35 },
+  { t: 26,   world: "small steady scattered",  via: "gather" },
+  { t: 29.5, world: "fine brisk colony",       via: "fill" },
+];
+const LENGTH = 33;
+const GLIDE = 1.2, GATHER = 1.6, FILL = 2;               // seconds a glide between two rules takes, a gather, and a fill
+const DISC = 0.24;                                       // the radius the mass is cut down to, of the frame's width
+const MASS = 1.5;                                        // mass against the preset's own
+const BRUSH = 0.15, HUE = 0.3;                           // the drawing brush's radius, of the frame's width; seconds on one colour
+// the player runs a small world by default, so that a slow machine can play it; a recording is always full size
+let sizePref = 0; try{ sizePref = +localStorage.getItem("fl.announce.res") || 0; }catch(e){}
+const RES = +(Q.get("res") || (REC ? 512 : sizePref || 256));                      // the engine's cells along the short side
+const STATES = "leuven-media/states/";
+
+// the frame: 4:5 for a feed post, or 9:16 for a reel or a story, where the words keep clear of the app's own buttons
+let shapePref = ""; try{ shapePref = localStorage.getItem("fl.announce.shape") || ""; }catch(e){}
+const REEL = (Q.get("shape") || (REC ? "" : shapePref)) === "reel";
+const W = 1080, H = REEL ? 1920 : 1350, TOTAL = LENGTH*1000;
+if(REEL){ document.body.classList.add("reel"); const r = document.documentElement.style; r.setProperty("--H", H + "px"); r.setProperty("--top", "90px"); r.setProperty("--bot", "330px");
+  document.querySelector("#words .sub").textContent = "A cellular automaton based on particle life"; }
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), smooth = t => { t = clamp(t); return t*t*(3 - 2*t); };
+function mulberry32(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0)/4294967296; }; }
+
+/* ------------------------------------------------------------ the engine
+   The live field is the site's own page in a frame with its controls hidden, driven through the FL handle it
+   exposes. It never runs by itself here: this page's clock asks it for each step, so a recording made frame by
+   frame comes out the same as what plays. A published copy whose own index is this page carries it as engine.html. */
+const ENGINE_CSS = `body{margin:0!important;overflow:hidden!important;background:#04080B!important}
+body>*:not(.page),.page>*:not(.app){display:none!important}
+.page{padding:0!important;margin:0!important;max-width:none!important}
+.app,#cv{position:fixed!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;
+  width:1080px!important;height:${H}px!important;aspect-ratio:auto!important}
+.app{border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+.app>*:not(#cv){display:none!important}`;
+function lerpCfg(a, b, t){
+  const L = (x, y) => x + (y - x)*t, c = { ...(t < 0.5 ? a : b) };
+  c.mat = a.mat.map((v, i) => L(v, b.mat[i]));
+  for(const k of ["force", "repel", "beta", "noise", "expo", "radMin", "radMax"])
+    if(typeof a[k] === "number" && typeof b[k] === "number") c[k] = L(a[k], b[k]);
+  c.kernels = a.kernels.map((ka, i) => {
+    const kb = b.kernels[i], ta = ka.terms || [], tb = kb.terms || [];
+    if(ka.type !== kb.type || ta.length !== tb.length) return JSON.parse(JSON.stringify(t < 0.5 ? ka : kb));
+    return { ...(t < 0.5 ? ka : kb), R: L(ka.R, kb.R), feather: L(ka.feather, kb.feather),
+             terms: ta.map((x, j) => ({ a: L(x.a, tb[j].a), r: L(x.r, tb[j].r), w: L(x.w, tb[j].w) })) };
+  });
+  return c;
+}
+function atRes(cfg, N){ const k = N/cfg.N, c = JSON.parse(JSON.stringify(cfg)); c.N = N; c.radMin *= k; c.radMax *= k; for(const kn of c.kernels) kn.R *= k; return c; }
+const fe = $("eng"); let FL = null, win = null, NX = 0, NY = 0, NC = 0, NN = 0, HALF = 0, HIST = null;
+const engineUp = new Promise(res => {
+  fe.addEventListener("load", () => {
+    let dd; try{ dd = fe.contentDocument; }catch(e){ dd = null; }
+    if(!dd) return res(false);
+    const st = dd.createElement("style"); st.textContent = ENGINE_CSS; dd.head.appendChild(st);
+    let tries = 0;
+    const poll = () => { let w; try{ w = fe.contentWindow; }catch(e){ return res(false); }
+      if(w.FL){ FL = w.FL; win = w; FL.S.running = false; res(true); }
+      else if(++tries > 300) res(false); else setTimeout(poll, 50); };
+    poll();
+  });
+  setTimeout(() => res(false), 25000);
+});
+fetch("engine.html", { method: "HEAD" }).then(r => r.ok ? "engine.html" : "index.html", () => "index.html").then(src => fe.src = src);
+const getJSON = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
+// a saved state: a PNG holding a 16-bit code in red (high byte) and green (low byte)
+const getCode = u => fetch(u).then(r => r.ok ? r.blob() : null).then(b => b && createImageBitmap(b, { colorSpaceConversion: "none", premultiplyAlpha: "none" })).then(im => {
+  if(!im) return null;
+  const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, im.width, im.height).data, out = new Uint16Array(im.width*im.height);
+  for(let i = 0; i < out.length; i++) out[i] = d[4*i] << 8 | d[4*i + 1];
+  return out; }).catch(() => null);
+const ready = Promise.all([engineUp, getJSON("worlds.json"), getJSON(STATES + "states.json"),
+                           Promise.all(SCENES.map(sc => sc.state ? getCode(STATES + sc.state + ".png") : null))]).then(([ok, j, meta, bins]) => {
+  if(!ok || !j || !meta){ FL = null; return false; }
+  for(const [i, sc] of SCENES.entries()){
+    const m = sc.state && meta[sc.state]; if(sc.state && (!m || !bins[i])){ FL = null; return false; }
+    if(m) sc.world = m.world;
+    const it = j.setups.find(s => s.name === sc.world); if(!it){ FL = null; return false; }
+    // every world on the same grid, with the same extras, so that only the rule differs between them
+    sc.cfg = atRes(it.cfg, RES); sc.cfg.density *= MASS; sc.cfg.seedMode = "noise"; sc.cfg.palette = "Spectrum"; sc.cfg.blend = 0;
+  }
+  win.Math.random = mulberry32(7*7919);
+  /* One grid, everywhere. Left alone, the engine shapes its grid after its canvas and reshapes it whenever that
+     changes, and on a phone it trims it to fewer cells: a field written for one grid then lands in another. */
+  const S = FL.S; win.sizeGrid = () => { S.NX = RES; S.NY = Math.round(RES*H/W/8)*8; };
+  FL.applyConfig(SCENES[0].cfg); win.allocate(null); win.uploadKernels(); S.running = false; S.zoom = 1; S.panU = S.panV = 0.5; S.smooth = true; S.holdUntil = 0;
+  // and a picture no bigger than it needs: the engine draws at the screen's pixel ratio, up to 2160 x 2700 here
+  try{ Object.defineProperty(win, "devicePixelRatio", { get: () => REC || RES >= 512 ? 1 : 0.5, configurable: true }); win.dispatchEvent(new Event("resize")); }catch(e){}
+  NX = S.NX; NY = S.NY; NC = S.C; NN = NX*NY;
+  // the saved states, on this grid: rho = (code/65535)^2 * scale, resampled if the grid here is not the file's
+  for(const [i, sc] of SCENES.entries()) if(sc.state){
+    const m = meta[sc.state], b = bins[i], n0 = m.NX*m.NY, rho = new Float32Array(NN*NC), lut = Float32Array.from({ length: 65536 }, (_, v) => v*v/4294836225*m.scale);
+    let sum = 0;
+    for(let c = 0; c < Math.min(NC, m.C); c++) for(let y = 0; y < NY; y++) for(let x = 0; x < NX; x++){
+      let v;
+      if(m.NX === NX && m.NY === NY) v = lut[b[c*n0 + y*NX + x]];
+      else{ const fx = (x + .5)*m.NX/NX - .5, fy = (y + .5)*m.NX/NX - .5, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+        const q = (xx, yy) => lut[b[c*n0 + ((yy % m.NY + m.NY) % m.NY)*m.NX + ((xx + m.NX) % m.NX)]];   // the state wraps, so a taller frame takes more than one turn of it
+        v = (q(x0, y0)*(1 - tx) + q(x0 + 1, y0)*tx)*(1 - ty) + (q(x0, y0 + 1)*(1 - tx) + q(x0 + 1, y0 + 1)*tx)*ty; }
+      rho[c*NN + y*NX + x] = v; sum += v; }
+    sc.rho = rho; sc.mass = sum;
+  }
+  // how many cells lie how far from the middle, for what a brush held there covers
+  HALF = Math.hypot(NX/2, NY/2); HIST = new Float64Array(Math.ceil(HALF) + 1);
+  for(let y = 0; y < NY; y++) for(let x = 0; x < NX; x++) HIST[Math.floor(Math.hypot(x + .5 - NX/2, y + .5 - NY/2))]++;
+  return true;
+});
+
+/* ------------------------------------------------------------ what happens to the world */
+function brush(tool, u, v, rad, amt, only = -1){   // amt: how much the middle of the brush gains, in one colour or in all
+  const S = FL.S; if(!win.paintAt) return;
+  const keep = [S.tool, S.brush, S.flow]; S.tool = tool; S.brush = rad; S.flow = amt; S.paintMask = new Uint8Array(S.C).fill(only < 0 ? 1 : 0);
+  if(only >= 0) S.paintMask[only] = 1;
+  win.paintAt(u, v, 0.05); [S.tool, S.brush, S.flow] = keep;
+}
+const sceneAt = T => { let k = 0; while(k + 1 < SCENES.length && SCENES[k + 1].t*1000 <= T) k++; return k; };
+const total = a => { let s = 0; for(let i = 0; i < a.length; i++) s += a[i]; return s; };
+
+/* A gather and a fill. Neither touches the field itself: both are the site's own brush, erasing or adding mass
+   while the world goes on running under it. */
+const prof = (d, R) => 1 - smooth((d - 0.45*R)/(0.55*R));     // the brush's strength, d cells from its middle
+function area(R){ let a = 0; for(let d = 0; d < HIST.length; d++) a += HIST[d]*prof(d + .5, R); return a; }   // cells under a brush in the middle, by strength
+const massNow = () => total(win.measure());
+const discMass = sc => NC*sc.cfg.density*4*Math.PI*(0.2*NX)**2;    // what the site's disc seed holds
+// everything farther than rho cells from the middle loses mass. The world wraps, so a brush on the frame's corner
+// reaches into all four corners, and one on the middle of an edge into both of those edges: three brushes do it.
+const irisAt = p => HALF + (DISC*NX - HALF)*smooth(p/0.75);
+function erase(rho, amt){
+  const at = [[0, 0, HALF], [0.5, 0, NY/2], [0, 0.5, NX/2]];
+  if(NY > 1.5*NX) at.push([0, 0.25, Math.hypot(NX/2, NY/4)], [0, 0.75, Math.hypot(NX/2, NY/4)]);   // a tall frame: two more on the sides, or the disc comes out square
+  for(const [u, v, d] of at){ const R = (d - rho)/0.9; if(R > 3) brush("erase", u, v, R, amt); }
+}
+function gatherStep(sc, T, dt){
+  const p = (T - sc.t*1000)/(GATHER*1000);
+  erase(irisAt(p), Math.min(1, 12*dt/1000));
+  if(p < 0.7) return;
+  if(sim.need < 0) sim.need = Math.max(0, discMass(sc) - massNow());   // once the disc is cut out: what it still lacks
+  const R = DISC*NX*1.2; brush("noise", 0.5, 0.5, R, sim.need*dt/(0.3*GATHER*1000)/(NC*0.5*area(R)));
+}
+const fillR = p => DISC*NX*1.5 + (2.3*HALF - DISC*NX*1.5)*smooth(p);   // the adding brush grows until it covers the frame
+function fillStep(sc, T, dt){
+  if(!sim.fill){   // once, as it begins: what a cell under the brush has to gain each millisecond
+    const need = Math.max(0, (sc.full ?? 1)*NC*sc.cfg.density*NN - massNow()); let a = 0; for(let i = 0; i < 40; i++) a += area(fillR((i + .5)/40))/40;
+    sim.fill = need/(NC*0.5*a*FILL*1000) || 1e-30; }
+  brush("noise", 0.5, 0.5, fillR((T - sc.t*1000)/(FILL*1000)), sim.fill*dt);
+}
+// a draw: the brush goes round the middle in a widening spiral, one colour at a time
+const ORDER = [0, 3, 1, 4, 2, 5];
+function brushAt(sc, T){
+  const u = clamp((T - sc.t*1000)/(sc.len*1000)), a = u*sc.turns*2*Math.PI - Math.PI/2, r = 0.42 + 0.58*u;
+  return [0.5 + 0.44*r*Math.cos(a), 0.5 + 0.44*r*Math.sin(a), ORDER[Math.floor((T - sc.t*1000)/(HUE*1000)) % ORDER.length]];
+}
+function drawStep(sc, T, dt){
+  const R = BRUSH*NX, [u, v, c] = brushAt(sc, T);
+  // what the whole draw adds: a share of what a full world holds. Too much in one place and the colours press
+  // each other into stripes
+  const all = NC*sc.cfg.density*NN*(sc.full ?? 0.8), amt = all*dt/(sc.len*1000)/(0.75*0.55*Math.PI*R*R);
+  brush("noise", u, v, R, amt, c % NC);
+}
+
+/* The world, on the page's clock. A simulation cannot be rewound, so jumping into the middle of the video
+   (scrubbing) cannot show what playing up to there would have: it starts again from the opening state, with the
+   mass cut down or drawn on as it would be by then, and goes on from that. Played from the start, or recorded,
+   every frame is the real one. */
+const sim = { on: false, scene: -1, acc: 0, ruleKey: "", need: -1, fill: 0 };
+function rebuild(T, k){
+  const S = FL.S; sim.on = true; sim.scene = k; sim.acc = 0; sim.ruleKey = ""; sim.need = -1; sim.fill = 0; note("jump to scene " + k);
+  FL.writeRho(SCENES[0].rho); S.running = false;
+  let j = k; while(j > 0 && SCENES[j].via !== "gather" && SCENES[j].via !== "fill") j--;
+  if(SCENES[j].via === "gather"){ const g = SCENES[j], p = clamp((T - g.t*1000)/(GATHER*1000));
+    for(let i = 0; i < 6; i++) erase(irisAt(p), 1);
+    if(p >= 0.7){ const R = DISC*NX*1.2; brush("noise", 0.5, 0.5, R, Math.max(0, discMass(g) - massNow())*clamp((p - 0.7)/0.3)/(NC*0.5*area(R))); sim.need = 0; } }
+  for(let i = j + 1; i <= k; i++){ const sc = SCENES[i];
+    if(sc.via === "draw") for(let t = sc.t*1000, end = Math.min(T, (sc.t + sc.len)*1000); t < end; t += 50) drawStep(sc, t, 50); }
+}
+function simTick(T, dt, jumped){
+  if(!FL) return;
+  const S = FL.S, k = sceneAt(T), sc = SCENES[k], at = T - sc.t*1000;
+  if(jumped || !sim.on) rebuild(T, k);
+  if(k !== sim.scene){ sim.scene = k; sim.need = -1; sim.fill = 0; note("scene " + k + " " + sc.via + " " + sc.world); }   // the next scene begins
+  // the rule slides over to this scene's
+  const span = { glide: GLIDE, gather: GATHER, fill: FILL*0.6, draw: (sc.len || 0)*0.6 }[sc.via];
+  const u = !k ? 1 : smooth(at/(span*1000)), key = k + ":" + u.toFixed(3);
+  if(key !== sim.ruleKey){ sim.ruleKey = key; FL.applyConfig(u >= 1 ? sc.cfg : lerpCfg(SCENES[k - 1].cfg, sc.cfg, u)); S.running = false; }
+  if(dt > 0){
+    if(sc.via === "draw" && at < sc.len*1000) drawStep(sc, T, dt);
+    if(sc.via === "gather" && at < GATHER*1000) gatherStep(sc, T, dt);
+    if(sc.via === "fill" && at < FILL*1000) fillStep(sc, T, dt);
+    // mass moves one cell a step at most, so a finer grid needs more steps to look as fast: 60 a second at 512 cells
+    sim.acc += dt*60*RES/512/1000;
+    let n = 0; while(sim.acc >= 1 - 1e-6 && n < 10){ FL.step(); sim.acc -= 1; n++; } if(sim.acc > 10) sim.acc = 0;
+  }
+  FL.render();
+}
+
+/* ------------------------------------------------------------ one frame of the video, from its time alone */
+const cur = $("cur");
+function show(T, dt, jumped){
+  simTick(T, dt, jumped);
+  // the words come in after a moment, and the dark bands behind them come with them
+  $("words").style.opacity = $("st").style.opacity = $("sb").style.opacity = smooth((T - 300)/700);
+  const d = FL && SCENES.find(s => s.via === "draw" && T >= s.t*1000 - 200 && T < (s.t + s.len)*1000 + 200);
+  if(d){ const [u, v] = brushAt(d, T), R = BRUSH*W*0.72;   // the ring sits where the brush is still strong
+    cur.style.width = cur.style.height = 2*R + "px"; cur.style.transform = `translate(${u*W - R - 3}px, ${(1 - v)*H - R - 3}px)`;
+    cur.style.opacity = Math.min(smooth((T - d.t*1000 + 200)/200), smooth(((d.t + d.len)*1000 + 200 - T)/200))*0.9; }
+  else cur.style.opacity = 0;
+}
+
+/* ------------------------------------------------------------ the player */
+let T = 0, playing = !REC, lastNow = 0, lastShown = -1;
+const fmt = ms => (ms/1000).toFixed(1).padStart(4, "0") + " / " + (TOTAL/1000).toFixed(1) + " s";
+function fit(){ $("stage").style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth/W, innerHeight/H)})`; }
+addEventListener("resize", fit); fit();
+function worldAt(){ const sc = SCENES[sceneAt(T)]; return (sc.via || "start") + ": " + (sc.world || ""); }
+// a watch on the field, for the player only: if it stops being numbers, say when, where, and what led up to it
+const LOG = [], GPU = (() => { try{ const g = document.createElement("canvas").getContext("webgl2"), x = g.getExtension("WEBGL_debug_renderer_info");
+  return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : "gpu not told"; }catch(e){ return "gpu not told"; } })();
+let broke = -1, lastCheck = 0, hot = 0;
+function note(s){ LOG.push((T/1000).toFixed(2) + " " + s); if(LOG.length > 10) LOG.shift(); hot = performance.now(); }
+function where(r){
+  let nan = 0, inf = 0, mx = 0; const col = new Uint8Array(NX), row = new Uint8Array(NY), cs = new Set();
+  for(let i = 0; i < r.length; i++){ const v = r[i]; if(isFinite(v)){ if(v > mx) mx = v; continue; }
+    v !== v ? nan++ : inf++; const j = i % NN; col[j % NX] = 1; row[(j/NX) | 0] = 1; cs.add((i/NN) | 0); }
+  const runs = a => { const o = []; for(let i = 0; i < a.length; i++) if(a[i]){ let j = i; while(j + 1 < a.length && a[j + 1]) j++; o.push(i === j ? i : i + "-" + j); i = j; }
+    return o.length > 8 ? o.slice(0, 8).join(",") + ",…" : o.join(","); };
+  return nan + inf ? `${nan} NaN, ${inf} inf of ${r.length}; columns ${runs(col)}; rows ${runs(row)}; colours ${[...cs].join(",")}; largest ${mx.toFixed(0)}`
+                   : `ok, largest ${mx.toFixed(0)}`;
+}
+const finite = m => m.every(v => isFinite(v));
+function report(what, m){
+  let f; try{ f = where(FL.readRho()); }catch(e){ f = "could not be read: " + e; }
+  $("diag").textContent = `FIELD BROKE, ${what}, ${FL.S.tick} steps after the last write, grid ${NX}x${NY}\nfield now: ${f}\n` +
+    `canvas ${win.document.getElementById("cv").clientWidth}x${win.document.getElementById("cv").clientHeight}, engine window ${win.innerWidth}x${win.innerHeight}\n` +
+    `mass by colour: ${[...m].map(v => isFinite(v) ? v.toFixed(0) : String(v)).join(" ")}\nbefore: ${LOG.join(" | ")}\n${GPU}\n${navigator.userAgent}`;
+  $("diag").hidden = false;
+}
+function check(){
+  if(!FL || !win.measure || broke >= 0) return;
+  if(FL.S.NX !== NX || FL.S.NY !== NY){ broke = T; report("the grid changed to " + FL.S.NX + "x" + FL.S.NY, win.measure()); return; }
+  if(performance.now() - hot > 800 && T >= lastCheck && T - lastCheck < 400) return;   // every frame for a moment after anything happens
+  lastCheck = T; let m; try{ m = win.measure(); }catch(e){ return; }
+  if(finite(m)) return;
+  broke = T; report("at " + (T/1000).toFixed(2) + " s", m);
+}
+function paintUI(){ $("wname").textContent = broke >= 0 ? "FIELD BROKE at " + (broke/1000).toFixed(1) + " s" : worldAt(); $("wname").style.color = broke >= 0 ? "#ff5a5a" : ""; $("seek").value = Math.round(T/TOTAL*1000); $("time").textContent = fmt(T); $("play").textContent = playing ? "pause" : "play"; }
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = playing ? clamp(now - lastNow, 0, 100) : 0; lastNow = now;   // never backwards: a first frame can carry a time from before the page was ready
+  if(playing){ T += dt; if(T >= TOTAL){ note("end, back to the start"); T = 0; lastShown = -1; } }
+  const jumped = lastShown < 0 || T < lastShown || T - lastShown > 400;
+  if(playing || jumped || T !== lastShown){ show(T, dt, jumped); lastShown = T; check(); paintUI(); }
+  syncSound();
+}
+$("play").onclick = () => { playing = !playing; lastNow = performance.now(); paintUI(); syncSound(); };
+// the music: a file beside the page, kept in step with the page's clock. Off until asked for: a browser plays no
+// sound before a click. A recording has no sound; the track is laid under it afterwards.
+const MUSIC = "leuven-media/audio/talk.mp3";
+let audio = null, sound = false;
+$("snd").onclick = () => { sound = !sound; if(sound && !audio){ audio = new Audio(MUSIC); audio.preload = "auto"; }
+  $("snd").textContent = sound ? "sound on" : "sound off"; $("snd").setAttribute("aria-pressed", sound); syncSound(); };
+function syncSound(){
+  if(!audio) return;
+  if(!sound || !playing){ if(!audio.paused) audio.pause(); return; }
+  if(Math.abs(audio.currentTime - T/1000) > 0.25){ try{ audio.currentTime = Math.min(T/1000, LENGTH - 0.05); }catch(e){} }
+  if(audio.paused){ const p = audio.play(); if(p && p.catch) p.catch(() => {}); }
+}
+$("shape").textContent = REEL ? "9:16" : "4:5";
+$("shape").onclick = () => { try{ localStorage.setItem("fl.announce.shape", REEL ? "" : "reel"); }catch(e){} location.reload(); };
+$("size").textContent = RES >= 512 ? "full" : "small";
+$("size").onclick = () => { try{ localStorage.setItem("fl.announce.res", RES >= 512 ? 256 : 512); }catch(e){} location.reload(); };
+$("seek").oninput = e => { T = +e.target.value/1000*TOTAL; lastShown = -1; };
+addEventListener("keydown", e => {
+  if(e.key === " "){ e.preventDefault(); $("play").onclick(); }
+  if(e.key === "ArrowRight"){ T = Math.min(TOTAL - 1, T + 2000); lastShown = -1; }
+  if(e.key === "ArrowLeft"){ T = Math.max(0, T - 2000); lastShown = -1; }
+  if(e.key === "Home"){ T = 0; lastShown = -1; }
+});
+// for a recorder: wait for PROMO.ready, then call PROMO.tick(1000/30) and take a picture, over and over
+window.PROMO = { total: TOTAL, ready: ready.then(() => document.fonts.ready),
+  seek(t){ T = t; show(T, 0, true); lastShown = T; }, tick(dt){ show(T, dt, lastShown < 0); lastShown = T; T += dt; return T < TOTAL; } };
+ready.then(ok => { $("msg").textContent = ok ? "" : "the simulation could not be loaded here"; lastShown = -1; if(ok) fe.classList.add("on"); if(!REC){ lastNow = performance.now(); requestAnimationFrame(frame); } });
+</script>
